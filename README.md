@@ -66,11 +66,12 @@ The app is built for interactive exploration rather than one-off static plotting
 - optional axes, ticks, unit circle, path display, and input trail;
 - pan, zoom, fit, and locked-camera workflows;
 - output transforms such as `F(z)`, `1/F(z)`, `log F(z)`, and `F(z)/|F(z)|`;
-- bookmarks, comparison pinning, and PNG export;
+- built-in curation, bookmarks, comparison pinning, and PNG export;
 - a small mathematical expression language for paths, custom bases, recurrences, and matrix entries;
 - built-in path presets, including several Lissajous curves and smoothly looping in-out spirals;
 - transformation/matrix presets aimed at visually rich Möbius and matrix-word experiments.
 
+Choose a view under **Built-in curation** at the top of the sidebar and click **Load** to open it at its saved input and camera position. Press **Play** in the Animation section to run its saved path.
 
 ## Voronoi visualization
 
