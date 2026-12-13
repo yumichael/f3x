@@ -986,3 +986,40 @@ Before acting, review what you will do with me.
 ---
 
 I don't like how `'` is used both for next state and for derivative.
+
+---
+
+~~Can you make export/import functionality? The idea is that the user will be able to export all their bookmarks into a collection file (with extension `.f3x`, although the format of the file can be anything you want), and then they can import such a file too. When they have imported such a file, there will be a view that says something like "imported settings", which the user can load from, and can also ~~
+
+Implement a two-collection bookmark management system:
+
+- **Bookmarks**: the user's primary collection of saved configurations.
+- **Bookmark bundle**: an independently editable collection for organizing bookmarks for import, export, sharing, and archival.
+
+Both collections persist in browser storage across sessions. The bundle is not associated with a particular external file.
+
+Support saving current settings directly into either collection, as well as loading, renaming, and deleting bookmarks in either collection. Support multi-selection and bulk operations, including selecting all.
+
+Use the following action terminology:
+
+- Copy to bundle
+- Copy to bookmarks
+- Move to bookmarks
+- Replace bundle from file…
+- Append to bundle from file…
+- Export bundle to file…
+- Clear bundle
+
+When the bundle is empty, change the export button's label to **Export bookmarks to file…** and export the primary bookmark collection instead. Use the same file format in both cases. Exporting does not modify either collection.
+
+Copying creates independent snapshots. Skip incoming bookmarks with identical names and complete saved configurations, and automatically append numerical suffixes starting with ` (2)` for conflicting names. Never silently overwrite existing bookmarks during collection transfers or file imports.
+
+Use a single versioned JSON file format but with a `.f3x` extension that accommodates any number of bookmarks. Validate files before modifying the bundle. Protect destructive replacement and clearing operations with confirmation or undo.
+
+File imports act exclusively on the bundle. Restoration of bookmarks can be accomplished through ordinary file import and bulk transfer operations without a dedicated restoration feature.
+
+Design a convenient collection-management interface that works well on both desktop and mobile. Keep both collections readily accessible for ordinary exploration.
+
+Preserve existing user bookmarks and compatibility with previously saved bookmark configurations. Review the existing URL-based bookmark persistence mechanism in light of the new design, ensuring that existing data is not lost.
+
+Add appropriate regression tests and update the documentation.
