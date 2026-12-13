@@ -8,7 +8,7 @@
   :root{color-scheme:dark;--bg:#0d0f12;--panel:#15181d;--panel2:#1b1f26;--text:#e8ebef;--muted:#9aa4b2;--border:#2a313b;--accent:#8ab4ff;--danger:#ff7d7d}
   *{box-sizing:border-box} html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
   button,input,select,textarea{font:inherit;color:inherit;background:#101318;border:1px solid var(--border);border-radius:6px;padding:6px 8px}
-  button{cursor:pointer;background:#202630} button:hover{background:#29313d} button.primary{background:#245ea9;border-color:#3777c8} button.danger{background:#5a2626}
+  button{cursor:pointer;background:#202630} button:hover:not(:disabled){background:#29313d} button:disabled{opacity:.45;cursor:not-allowed} button.primary{background:#245ea9;border-color:#3777c8} button.danger{background:#5a2626}
   input[type="checkbox"]{accent-color:var(--accent)} input[type="range"]{padding:0}
   input[type="color"]{width:44px;height:30px;min-width:44px;flex:0 0 44px;padding:2px;border-radius:6px;cursor:pointer}
   #app{height:100%;display:grid;grid-template-columns:330px 1fr;min-width:0}
@@ -26,12 +26,64 @@
   #progress{position:relative;z-index:1;height:7px;background:#242a33;border-radius:99px;overflow:hidden;margin:6px 0 4px}#progressBar{position:absolute;inset:0 auto 0 0;height:100%;width:0;background:#6da7ff}
   #topbar{position:absolute;right:10px;top:10px;z-index:30;display:flex;gap:6px}.pill{background:#0a0c10cc;border:1px solid #2b323d;border-radius:999px;padding:5px 9px}
   #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:100;background:#1b212aaa;border:1px solid #394454;border-radius:8px;padding:8px 12px;display:none}
-  dialog{background:#161a20;color:var(--text);border:1px solid #3a4350;border-radius:10px;max-width:560px}dialog::backdrop{background:#0009}
+  dialog{background:#161a20;color:var(--text);border:1px solid #3a4350;border-radius:10px;max-width:560px;width:min(94vw,560px)}dialog::backdrop{background:#0009}
   .error{color:#ff9b9b}.ok{color:#9ee493}.warn{color:#ffd27d}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
   #comparePanel{position:absolute;inset:0 0 0 50%;background:#050608;border-left:1px solid #333;display:none;z-index:5}#comparePanel img{width:100%;height:100%;object-fit:contain}
   body.presentation #sidebar,body.presentation #topbar,body.presentation #hud{display:none} body.presentation #app{grid-template-columns:1fr}
   .note{font-size:12px;color:var(--muted);margin:4px 0}.sectiontitle{margin-top:8px;font-weight:650}
+  .bm-tabs{margin:6px 0 4px}.bm-tabs button{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 6px;font-size:12px;white-space:nowrap}
+  .bm-badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:999px;background:#0e1218;border:1px solid #323b48;font-size:11px;line-height:16px;text-align:center;color:var(--muted)}
+  .bm-tabs button.active .bm-badge{background:#1f3f67;border-color:#5a91d2;color:var(--text)}
+  .bm-selbar{display:flex;align-items:center;gap:6px;margin:5px 0;font-size:12px}.bm-selectall{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none;white-space:nowrap}
+  .bm-selbar .subtle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bm-mini-btn{padding:3px 7px;font-size:11px;flex:0 0 auto}
+  .bm-list{border:1px solid var(--border);border-radius:6px;background:#101318;max-height:190px;min-height:66px;overflow:auto}
+  .bm-empty{padding:14px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:1.4}
+  .bm-item{display:flex;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #1d222a;min-height:32px}
+  .bm-item:last-child{border-bottom:0}.bm-item.selected{background:#1a2638}.bm-item.active-loaded{box-shadow:inset 2px 0 0 var(--accent)}
+  .bm-check{width:16px;height:16px;margin:0;flex:0 0 auto;cursor:pointer}
+  .bm-load{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:4px 5px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;cursor:pointer}
+  .bm-load:hover{background:#232a35}.bm-load:focus-visible{outline:1px solid var(--accent)}
+  .bm-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bm-actions button{flex:1 1 auto;min-width:0}
+  .bm-divider{border-top:1px solid var(--border);margin:8px 0 6px}
+  .bm-file-actions{display:flex;flex-direction:column;gap:5px;margin-top:5px}.bm-file-actions>button{width:100%}
+  .bm-undo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:6px;border-radius:6px;background:#1c2533;border:1px solid #354b6e;font-size:12px}
+  .bm-feedback{padding:5px 7px;border-radius:6px;background:#11161e;border:1px solid var(--border);margin-top:6px;line-height:1.35}
+  .bm-feedback.error{border-color:#683333;background:#241416}
+  #bookmarkManagerDialog{max-width:940px;width:min(96vw,940px);max-height:88vh;padding:0;overflow:hidden}
+  .bm-mgr-shell{display:flex;flex-direction:column;max-height:88vh}
+  .bm-mgr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);background:#12161c}
+  .bm-mgr-head h3{margin:0;font-size:15px}
+  .bm-mgr-body{padding:12px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .bm-mgr-save{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .bm-mgr-save input{flex:1 1 200px}
+  .bm-mgr-tabs-mobile{display:none}
+  .bm-mgr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+  .bm-pane{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:8px;padding:10px;background:#12151b;min-width:0}
+  .bm-pane-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-weight:650}
+  .bm-pane .bm-list{max-height:38vh;min-height:140px}
+  .bm-mgr-foot{padding:10px 14px;border-top:1px solid var(--border);background:#12161c;display:flex;flex-direction:column;gap:6px}
+  .bm-mgr-foot-row{display:flex;flex-wrap:wrap;gap:6px}
+  .bm-mgr-foot-row button{flex:1 1 auto}
   @media(max-width:850px){#app{grid-template-columns:280px 1fr}}
+  @media(max-width:759px){
+    .bm-mgr-save input{flex:1 1 100%}
+    .bm-mgr-save button{flex:1 1 0}
+    .bm-mgr-tabs-mobile{display:flex}
+    .bm-mgr-grid{grid-template-columns:1fr}
+    .bm-pane.mobile-hidden{display:none}
+    .bm-pane .bm-list{max-height:34vh;min-height:110px}
+  }
+  @media(max-width:700px){
+    #app{grid-template-columns:1fr;grid-template-rows:minmax(220px,42vh) 1fr}
+    #main{order:1}
+    #sidebar{order:2;border-right:0;border-top:1px solid var(--border);padding:10px 12px}
+    #hud{min-width:0;max-width:calc(100% - 20px);font-size:12px}
+    #toast{top:46px;max-width:calc(100% - 20px);text-align:center}
+    .bm-item{min-height:38px;padding:4px 8px}
+    .bm-check{width:18px;height:18px}
+    .bm-actions button,.bm-file-actions button{min-height:36px}
+  }
 </style>
 </head>
 <body>
@@ -46,6 +98,55 @@
         <select id="curationList" class="grow" aria-label="Curated view"></select>
         <button id="loadCuration">Load</button>
       </div>
+    </details>
+
+    <details open id="bookmarksDetails">
+      <summary>Bookmarks</summary>
+      <div class="row">
+        <input id="bookmarkName" placeholder="Bookmark name" class="grow" aria-label="Bookmark name">
+      </div>
+      <div class="bm-actions">
+        <button id="saveToBookmarks" type="button">Save to Bookmarks</button>
+        <button id="saveToBundle" type="button">Save to bundle</button>
+      </div>
+      <div class="seg bm-tabs" role="tablist" aria-label="Bookmark collections">
+        <button id="tabBookmarks" type="button" role="tab" aria-selected="true" class="active">Bookmarks <span id="bookmarksCount" class="bm-badge">0</span></button>
+        <button id="tabBundle" type="button" role="tab" aria-selected="false">Bookmark bundle <span id="bundleCount" class="bm-badge">0</span></button>
+      </div>
+      <div class="bm-selbar">
+        <label class="bm-selectall"><input id="sidebarSelectAll" type="checkbox"> Select all</label>
+        <span id="sidebarSelectionInfo" class="subtle"></span>
+        <button id="openBookmarkManager" type="button" class="bm-mini-btn" title="Open side-by-side collection manager">Manage…</button>
+      </div>
+      <div id="sidebarBookmarkList" class="bm-list" role="region" aria-label="Active bookmark collection"></div>
+      <div class="bm-actions">
+        <button id="sidebarLoadBookmark" type="button">Load</button>
+        <button id="sidebarRenameBookmark" type="button">Rename</button>
+        <button id="sidebarDeleteBookmark" type="button">Delete</button>
+      </div>
+      <div id="sidebarTransferBookmarks" class="bm-actions">
+        <button id="sidebarCopyToBundle" type="button">Copy to bundle</button>
+      </div>
+      <div id="sidebarTransferBundle" class="bm-actions hidden">
+        <button id="sidebarCopyToBookmarks" type="button">Copy to bookmarks</button>
+        <button id="sidebarMoveToBookmarks" type="button">Move to bookmarks</button>
+      </div>
+      <div class="bm-divider"></div>
+      <div class="sectiontitle" style="margin-top:4px">Bundle &amp; files</div>
+      <div class="bm-file-actions">
+        <button id="replaceBundleFile" type="button">Replace bundle from file…</button>
+        <button id="appendBundleFile" type="button">Append to bundle from file…</button>
+        <div class="bm-actions" style="margin:0">
+          <button id="exportBookmarksFile" type="button" class="grow">Export bookmarks to file…</button>
+          <button id="clearBundle" type="button">Clear bundle</button>
+        </div>
+      </div>
+      <div id="sidebarUndoBar" class="bm-undo hidden" role="status">
+        <span id="sidebarUndoText"></span>
+        <button id="sidebarUndoBtn" type="button" class="bm-mini-btn">Undo</button>
+      </div>
+      <div id="bookmarkFeedback" class="note bm-feedback hidden" role="status" aria-live="polite"></div>
+      <input id="bundleFileInput" type="file" accept=".f3x,application/json" class="hidden" aria-hidden="true">
     </details>
 
     <details open id="familyDetails">
@@ -325,11 +426,8 @@
       <div class="row"><button id="exportBtn" class="grow">Export PNG</button><button id="presentationBtn">Hide UI</button></div>
     </details>
 
-    <details>
-      <summary>Bookmarks / Compare</summary>
-      <div class="row"><input id="bookmarkName" placeholder="Bookmark name" class="grow"><button id="saveBookmark">Save</button></div>
-      <select id="bookmarkList" class="wide" size="4"></select>
-      <div class="row"><button id="loadBookmark" class="grow">Load</button><button id="deleteBookmark">Delete</button></div>
+    <details id="compareDetails">
+      <summary>Compare</summary>
       <div class="row"><button id="pinCompare" class="grow">Pin current view</button><button id="unpinCompare">Unpin</button></div>
       <div class="row"><label><input id="overlayCompare" type="checkbox"> Overlay pinned image</label><label>Opacity</label><input id="compareOpacity" type="range" min="0.05" max="1" step="0.05" value="0.5" class="grow"></div>
     </details>
@@ -356,13 +454,95 @@
 <dialog id="deleteBookmarkDialog" aria-labelledby="deleteBookmarkTitle" aria-describedby="deleteBookmarkText">
   <h3 id="deleteBookmarkTitle">Delete bookmark?</h3>
   <div id="deleteBookmarkText"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="cancelDeleteBookmark">Cancel</button><button id="confirmDeleteBookmark" class="danger">Delete</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="cancelDeleteBookmark" type="button">Cancel</button><button id="confirmDeleteBookmark" type="button" class="danger">Delete</button></div>
 </dialog>
 
 <dialog id="overwriteBookmarkDialog" aria-labelledby="overwriteBookmarkTitle" aria-describedby="overwriteBookmarkText">
   <h3 id="overwriteBookmarkTitle">Overwrite bookmark?</h3>
   <div id="overwriteBookmarkText"></div>
-  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="cancelOverwriteBookmark">Cancel</button><button id="confirmOverwriteBookmark" class="primary">Overwrite</button></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="cancelOverwriteBookmark" type="button">Cancel</button><button id="confirmOverwriteBookmark" type="button" class="primary">Overwrite</button></div>
+</dialog>
+
+<dialog id="renameBookmarkDialog" aria-labelledby="renameBookmarkTitle">
+  <h3 id="renameBookmarkTitle">Rename bookmark</h3>
+  <div id="renameBookmarkContext" class="note"></div>
+  <div class="row"><input id="renameBookmarkInput" class="wide" aria-label="New bookmark name"></div>
+  <div id="renameBookmarkError" class="error note"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="cancelRenameBookmark" type="button">Cancel</button><button id="confirmRenameBookmark" type="button" class="primary">Rename</button></div>
+</dialog>
+
+<dialog id="confirmBundleDialog" aria-labelledby="confirmBundleTitle" aria-describedby="confirmBundleText">
+  <h3 id="confirmBundleTitle">Confirm bundle action</h3>
+  <div id="confirmBundleText"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button id="cancelBundleAction" type="button">Cancel</button><button id="confirmBundleAction" type="button" class="danger">Confirm</button></div>
+</dialog>
+
+<dialog id="bookmarkManagerDialog" aria-labelledby="bookmarkManagerTitle">
+  <div class="bm-mgr-shell">
+    <div class="bm-mgr-head">
+      <h3 id="bookmarkManagerTitle">Bookmark collections</h3>
+      <button id="closeBookmarkManager" type="button">Close</button>
+    </div>
+    <div class="bm-mgr-body">
+      <div class="bm-mgr-save">
+        <input id="mgrBookmarkName" placeholder="Bookmark name" aria-label="Bookmark name">
+        <button id="mgrSaveToBookmarks" type="button">Save to Bookmarks</button>
+        <button id="mgrSaveToBundle" type="button">Save to bundle</button>
+      </div>
+      <div class="seg bm-tabs bm-mgr-tabs-mobile" role="tablist" aria-label="Bookmark collections">
+        <button id="mgrTabBookmarks" type="button" role="tab" aria-selected="true" class="active">Bookmarks <span id="mgrBookmarksCountMobile" class="bm-badge">0</span></button>
+        <button id="mgrTabBundle" type="button" role="tab" aria-selected="false">Bookmark bundle <span id="mgrBundleCountMobile" class="bm-badge">0</span></button>
+      </div>
+      <div class="bm-mgr-grid">
+        <section id="mgrBookmarksPane" class="bm-pane" aria-label="Bookmarks">
+          <div class="bm-pane-head"><span>Bookmarks</span><span id="mgrBookmarksCount" class="bm-badge">0</span></div>
+          <div class="bm-selbar">
+            <label class="bm-selectall"><input id="mgrSelectAllBookmarks" type="checkbox"> Select all</label>
+            <span id="mgrSelectionInfoBookmarks" class="subtle"></span>
+          </div>
+          <div id="mgrBookmarksList" class="bm-list"></div>
+          <div class="bm-actions">
+            <button id="mgrLoadBookmarks" type="button">Load</button>
+            <button id="mgrRenameBookmarks" type="button">Rename</button>
+            <button id="mgrDeleteBookmarks" type="button">Delete</button>
+          </div>
+          <div class="bm-actions">
+            <button id="mgrCopyToBundle" type="button">Copy to bundle</button>
+          </div>
+        </section>
+        <section id="mgrBundlePane" class="bm-pane" aria-label="Bookmark bundle">
+          <div class="bm-pane-head"><span>Bookmark bundle</span><span id="mgrBundleCount" class="bm-badge">0</span></div>
+          <div class="bm-selbar">
+            <label class="bm-selectall"><input id="mgrSelectAllBundle" type="checkbox"> Select all</label>
+            <span id="mgrSelectionInfoBundle" class="subtle"></span>
+          </div>
+          <div id="mgrBundleList" class="bm-list"></div>
+          <div class="bm-actions">
+            <button id="mgrLoadBundle" type="button">Load</button>
+            <button id="mgrRenameBundle" type="button">Rename</button>
+            <button id="mgrDeleteBundle" type="button">Delete</button>
+          </div>
+          <div class="bm-actions">
+            <button id="mgrCopyToBookmarks" type="button">Copy to bookmarks</button>
+            <button id="mgrMoveToBookmarks" type="button">Move to bookmarks</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="bm-mgr-foot">
+      <div class="bm-mgr-foot-row">
+        <button id="mgrReplaceBundleFile" type="button">Replace bundle from file…</button>
+        <button id="mgrAppendBundleFile" type="button">Append to bundle from file…</button>
+        <button id="mgrExportBookmarksFile" type="button">Export bookmarks to file…</button>
+        <button id="mgrClearBundle" type="button">Clear bundle</button>
+      </div>
+      <div id="mgrUndoBar" class="bm-undo hidden" role="status">
+        <span id="mgrUndoText"></span>
+        <button id="mgrUndoBtn" type="button" class="bm-mini-btn">Undo</button>
+      </div>
+      <div id="mgrBookmarkFeedback" class="note bm-feedback hidden" role="status" aria-live="polite"></div>
+    </div>
+  </div>
 </dialog>
 
 <script>
@@ -1078,6 +1258,7 @@ function applyBookmark(s,{renderSavedInput=false}={}){renderToken++;animPlaying=
     if(s.cams?.in)cams.in={center:new C(Number(s.cams.in.re),Number(s.cams.in.im)),zoom:Number(s.cams.in.zoom)};
   }else{
     // Backward compatibility with bookmarks created by earlier builds.
+    setControlValue('animMode','static');
     for(const [k,id] of [['alphabet','alphabet'],['degree','degree'],['zRe','zRe'],['zIm','zIm'],['transform','transform'],['renderStyle','renderStyle'],['colorMode','colorMode'],['pointColor','pointColor'],['pointSize','pointSize'],['opacity','pointOpacity'],['layout','layout'],['outReal','outRealDir']])if(s?.[k]!=null)setControlValue(id,s[k]);
     if(s?.upTo){$('upToBtn').classList.add('active');$('exactBtn').classList.remove('active')}else{$('exactBtn').classList.add('active');$('upToBtn').classList.remove('active')}
     updateImagSelect($('outRealDir'),$('outImagDir'));if(s?.outImag)setControlValue('outImagDir',s.outImag);if(s?.cam)cams.out={center:new C(s.cam.re,s.cam.im),zoom:s.cam.zoom};
@@ -1194,11 +1375,321 @@ $('loadCuration').onclick=()=>{
   },{renderSavedInput:true});
   toast(`Loaded ${name}`);
 };
-function encodeBookmarksForHash(b){try{const bytes=new TextEncoder().encode(JSON.stringify(b));let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch{return ''}}
-function decodeBookmarksFromHash(){try{const m=location.hash.match(/(?:^#|&)pve=([^&]+)/);if(!m)return {};let x=m[1].replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const bin=atob(x),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));const obj=JSON.parse(new TextDecoder().decode(bytes));return obj&&typeof obj==='object'?obj:{}}catch{return {}}}
-function readStoredBookmarks(){let b={};try{const raw=localStorage.getItem(BOOKMARK_STORAGE_KEY)||localStorage.getItem('pveBookmarks');if(raw)b=JSON.parse(raw)||{}}catch{}const h=decodeBookmarksFromHash();return {...b,...h}}
-function persistBookmarks(b){let stored=false;try{localStorage.setItem(BOOKMARK_STORAGE_KEY,JSON.stringify(b));stored=true}catch{}const enc=encodeBookmarksForHash(b);if(enc){try{history.replaceState(null,'','#pve='+enc)}catch{location.hash='pve='+enc}}return stored}
-function loadBookmarks(preselect=null){const b=readStoredBookmarks(),sel=$('bookmarkList'),old=preselect??sel.value;sel.innerHTML='';for(const k of Object.keys(b).sort((a,c)=>a.localeCompare(c))){const o=document.createElement('option');o.value=k;o.textContent=k;sel.appendChild(o)}if(old&&b[old])sel.value=old;return b}
+const LEGACY_BOOKMARK_STORAGE_KEY='pveBookmarks';
+const BUNDLE_STORAGE_KEY='pveBookmarkBundleV1';
+const F3X_FILE_FORMAT='f3x-bookmarks';
+const F3X_FILE_VERSION=1;
+const COLLECTION_LABELS={bookmarks:'Bookmarks',bundle:'Bookmark bundle'};
+const LEGACY_BOOKMARK_KEYS=['alphabet','degree','zRe','zIm','transform','renderStyle','colorMode','pointColor','pointSize','opacity','layout','outReal','outImag','upTo','cam'];
+function isPlainObject(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
+function cloneJson(v){return JSON.parse(JSON.stringify(v))}
+function emptyBookmarkMap(){return Object.create(null)}
+function makeBookmarkMap(raw){
+  const out=emptyBookmarkMap();
+  if(!isPlainObject(raw))return out;
+  for(const k of Object.keys(raw)){
+    const name=typeof k==='string'?k.trim():'';
+    if(!name||!isPlainObject(raw[k]))continue;
+    out[name]=cloneJson(raw[k]);
+  }
+  return out;
+}
+function sortedBookmarkNames(map){return Object.keys(map).sort((a,b)=>a.localeCompare(b))}
+function canonicalizeForCompare(v){
+  if(v===null||typeof v!=='object')return typeof v==='number'&&Object.is(v,-0)?0:v;
+  if(Array.isArray(v))return v.map(canonicalizeForCompare);
+  const out={};
+  for(const k of Object.keys(v).sort()){if(v[k]!==undefined)out[k]=canonicalizeForCompare(v[k])}
+  return out;
+}
+function bookmarkConfigsEqual(a,b){return JSON.stringify(canonicalizeForCompare(a))===JSON.stringify(canonicalizeForCompare(b))}
+function isValidBookmarkCam(c){return isPlainObject(c)&&typeof c.re==='number'&&Number.isFinite(c.re)&&typeof c.im==='number'&&Number.isFinite(c.im)&&typeof c.zoom==='number'&&Number.isFinite(c.zoom)&&c.zoom>0}
+function isValidBookmarkState(s){
+  if(!isPlainObject(s))return false;
+  if(s.version!==undefined&&(!Number.isInteger(s.version)||s.version<1))return false;
+  if(s.version>=2){
+    if(!isPlainObject(s.controls))return false;
+    for(const v of Object.values(s.controls)){
+      const ok=typeof v==='string'||typeof v==='boolean'||(typeof v==='number'&&Number.isFinite(v));
+      if(!ok)return false;
+    }
+    if(s.degreeMode!==undefined&&s.degreeMode!=='upTo'&&s.degreeMode!=='exact')return false;
+    if(s.cams!==undefined){
+      if(!isPlainObject(s.cams))return false;
+      if(s.cams.out!==undefined&&!isValidBookmarkCam(s.cams.out))return false;
+      if(s.cams.in!==undefined&&!isValidBookmarkCam(s.cams.in))return false;
+    }
+    return true;
+  }
+  const hasLegacyKey=LEGACY_BOOKMARK_KEYS.some(k=>Object.hasOwn(s,k));
+  if(!hasLegacyKey)return false;
+  if(s.cam!==undefined&&!isValidBookmarkCam(s.cam))return false;
+  return true;
+}
+function nextConflictName(baseName,targetMap){
+  let n=2;
+  while(Object.hasOwn(targetMap,`${baseName} (${n})`))n++;
+  return `${baseName} (${n})`;
+}
+function mergeIncomingBookmarks(targetMap,entries){
+  const added=[],renamed=[],skipped=[];
+  for(const entry of entries){
+    const name=entry.name.trim();
+    if(!name)continue;
+    const snapshot=cloneJson(entry.state);
+    if(Object.hasOwn(targetMap,name)){
+      if(bookmarkConfigsEqual(targetMap[name],snapshot)){skipped.push(name);continue}
+      const resolved=nextConflictName(name,targetMap);
+      targetMap[resolved]=snapshot;
+      added.push({fromName:name,toName:resolved});
+      renamed.push({fromName:name,toName:resolved});
+    }else{
+      targetMap[name]=snapshot;
+      added.push({fromName:name,toName:name});
+    }
+  }
+  return {added,renamed,skipped};
+}
+function serializeF3xFile(collectionMap){
+  const bookmarks=sortedBookmarkNames(collectionMap).map(name=>({name,state:cloneJson(collectionMap[name])}));
+  return JSON.stringify({format:F3X_FILE_FORMAT,version:F3X_FILE_VERSION,exportedAt:new Date().toISOString(),bookmarks},null,2);
+}
+function parseAndValidateF3x(text){
+  let data;
+  try{data=JSON.parse(text)}catch{return {ok:false,error:'Invalid .f3x file: could not parse JSON.'}}
+  if(!isPlainObject(data))return {ok:false,error:'Invalid .f3x file: expected a JSON object.'};
+  if(data.format!==F3X_FILE_FORMAT)return {ok:false,error:'Invalid .f3x file: unrecognized file format.'};
+  if(typeof data.version!=='number'||!Number.isInteger(data.version))return {ok:false,error:'Invalid .f3x file: invalid format version.'};
+  if(data.version!==F3X_FILE_VERSION)return {ok:false,error:`Unsupported .f3x file version (${data.version}).`};
+  if(!Array.isArray(data.bookmarks))return {ok:false,error:'Invalid .f3x file: missing bookmarks list.'};
+  const bookmarks=[];
+  for(let i=0;i<data.bookmarks.length;i++){
+    const item=data.bookmarks[i];
+    if(!isPlainObject(item)||typeof item.name!=='string'||!item.name.trim()||!isValidBookmarkState(item.state)){
+      return {ok:false,error:`Invalid .f3x file: bookmark entry #${i+1} is invalid.`};
+    }
+    bookmarks.push({name:item.name.trim(),state:cloneJson(item.state)});
+  }
+  return {ok:true,bookmarks};
+}
+function decodeBookmarksFromHash(){
+  try{
+    const m=location.hash.match(/(?:^#|&)pve=([^&]+)/);
+    if(!m)return null;
+    let x=m[1].replace(/-/g,'+').replace(/_/g,'/');
+    while(x.length%4)x+='=';
+    const bin=atob(x),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+    const obj=JSON.parse(new TextDecoder().decode(bytes));
+    return isPlainObject(obj)?obj:null;
+  }catch{return null}
+}
+function stripPveFromHash(){
+  if(!location.hash)return;
+  const parts=location.hash.slice(1).split('&').filter(p=>p&&!/^pve=/.test(p));
+  const nextHash=parts.length?'#'+parts.join('&'):'';
+  try{history.replaceState(null,'',location.pathname+location.search+nextHash)}catch{}
+}
+const bookmarkCollections={bookmarks:emptyBookmarkMap(),bundle:emptyBookmarkMap()};
+const bookmarkSelection={bookmarks:new Set(),bundle:new Set()};
+const bookmarkLastClicked={bookmarks:null,bundle:null};
+let activeBookmarkTab='bookmarks';
+let lastLoadedBookmark=null;
+let bundleUndoState=null;
+let bookmarkFeedbackState={text:'',isError:false};
+function setBookmarkFeedback(text='',isError=false){
+  bookmarkFeedbackState={text,isError};
+  for(const id of ['bookmarkFeedback','mgrBookmarkFeedback']){
+    const el=$(id);if(!el)continue;
+    el.textContent=text;
+    el.classList.toggle('hidden',!text);
+    el.classList.toggle('error',isError);
+  }
+}
+function readCollectionFromStorage(key){
+  try{
+    if(key==='bundle'){
+      const raw=localStorage.getItem(BUNDLE_STORAGE_KEY);
+      return {map:raw?makeBookmarkMap(JSON.parse(raw)):emptyBookmarkMap(),fromLegacy:false,readable:true};
+    }
+    const rawV2=localStorage.getItem(BOOKMARK_STORAGE_KEY);
+    if(rawV2!==null)return {map:makeBookmarkMap(JSON.parse(rawV2)),fromLegacy:false,readable:true};
+    const rawLegacy=localStorage.getItem(LEGACY_BOOKMARK_STORAGE_KEY);
+    if(rawLegacy!==null)return {map:makeBookmarkMap(JSON.parse(rawLegacy)),fromLegacy:true,readable:true};
+    return {map:emptyBookmarkMap(),fromLegacy:false,readable:true};
+  }catch{
+    return {map:emptyBookmarkMap(),fromLegacy:false,readable:false};
+  }
+}
+function persistCollection(key){
+  const storageKey=key==='bundle'?BUNDLE_STORAGE_KEY:BOOKMARK_STORAGE_KEY;
+  try{localStorage.setItem(storageKey,JSON.stringify(bookmarkCollections[key]));return true}catch{return false}
+}
+function pruneSelections(){
+  for(const key of ['bookmarks','bundle']){
+    for(const name of Array.from(bookmarkSelection[key])){
+      if(!Object.hasOwn(bookmarkCollections[key],name))bookmarkSelection[key].delete(name);
+    }
+  }
+  if(lastLoadedBookmark&&!Object.hasOwn(bookmarkCollections[lastLoadedBookmark.collection],lastLoadedBookmark.name))lastLoadedBookmark=null;
+}
+function migrateBookmarksFromHash({readable=true}={}){
+  const hashObj=decodeBookmarksFromHash();
+  if(!hashObj)return {migrated:0,storageWarning:false};
+  const hashEntries=[];
+  for(const k of Object.keys(hashObj)){
+    const name=typeof k==='string'?k.trim():'';
+    if(name&&isPlainObject(hashObj[k]))hashEntries.push({name,state:hashObj[k]});
+  }
+  let migrated=0,storageWarning=false;
+  if(hashEntries.length){
+    const res=mergeIncomingBookmarks(bookmarkCollections.bookmarks,hashEntries);
+    migrated=res.added.length;
+    const saved=persistCollection('bookmarks');
+    if(saved)stripPveFromHash();else storageWarning=true;
+  }else if(readable){
+    stripPveFromHash();
+  }
+  return {migrated,storageWarning};
+}
+function notifyHashMigration({migrated,storageWarning}){
+  if(storageWarning){
+    const msg='Browser storage unavailable; URL bookmarks loaded in memory only. Export a .f3x file to keep them.';
+    setBookmarkFeedback(msg,true);toast(msg,4000);
+  }else if(migrated>0){
+    const msg=`Migrated ${migrated} bookmark${migrated===1?'':'s'} from URL into Bookmarks.`;
+    setBookmarkFeedback(msg,false);toast(msg,3000);
+  }
+}
+function initBookmarkCollections(){
+  const primary=readCollectionFromStorage('bookmarks');
+  const bundle=readCollectionFromStorage('bundle');
+  bookmarkCollections.bookmarks=primary.map;
+  bookmarkCollections.bundle=bundle.map;
+  const migration=migrateBookmarksFromHash({readable:primary.readable});
+  if(!decodeBookmarksFromHash()&&primary.fromLegacy&&Object.keys(bookmarkCollections.bookmarks).length){
+    persistCollection('bookmarks');
+  }
+  pruneSelections();
+  renderBookmarkUI();
+  notifyHashMigration(migration);
+}
+function reloadCollectionsFromStorage(){
+  bookmarkCollections.bookmarks=readCollectionFromStorage('bookmarks').map;
+  bookmarkCollections.bundle=readCollectionFromStorage('bundle').map;
+  bundleUndoState=null;
+  pruneSelections();
+  renderBookmarkUI();
+}
+function pluralBookmarks(n){return `${n} bookmark${n===1?'':'s'}`}
+function formatMergeSummary(verb,targetLabel,res,{movedCount=0}={}){
+  const details=[];
+  if(res.renamed.length)details.push(`${res.renamed.length} renamed`);
+  if(res.skipped.length)details.push(`${res.skipped.length} identical skipped`);
+  const suffix=details.length?` (${details.join(', ')})`:'';
+  if(movedCount>0&&res.added.length===0&&res.skipped.length>0){
+    return `Removed ${pluralBookmarks(movedCount)} from bundle (already identical in ${targetLabel}).`;
+  }
+  if(res.added.length===0&&res.skipped.length>0){
+    return `Skipped ${pluralBookmarks(res.skipped.length)} (already identical in ${targetLabel}).`;
+  }
+  return `${verb} ${pluralBookmarks(res.added.length)} to ${targetLabel}${suffix}.`;
+}
+function renderCollectionList(container,key,{closeManagerOnLoad=false}={}){
+  const map=bookmarkCollections[key],names=sortedBookmarkNames(map),sel=bookmarkSelection[key];
+  container.innerHTML='';
+  if(!names.length){
+    const empty=document.createElement('div');
+    empty.className='bm-empty';
+    empty.textContent=key==='bookmarks'
+      ?'No bookmarks saved yet. Save the current view above.'
+      :'Bundle is empty. Copy bookmarks here, save directly, or import a .f3x file.';
+    container.appendChild(empty);
+    return;
+  }
+  names.forEach((name,idx)=>{
+    const row=document.createElement('div');
+    row.className='bm-item';
+    if(sel.has(name))row.classList.add('selected');
+    if(lastLoadedBookmark&&lastLoadedBookmark.collection===key&&lastLoadedBookmark.name===name)row.classList.add('active-loaded');
+    const cb=document.createElement('input');
+    cb.type='checkbox';cb.className='bm-check';cb.checked=sel.has(name);
+    cb.setAttribute('aria-label',`Select ${name}`);
+    cb.addEventListener('click',e=>{
+      if(e.shiftKey&&bookmarkLastClicked[key]!==null&&bookmarkLastClicked[key]<names.length){
+        const lo=Math.min(bookmarkLastClicked[key],idx),hi=Math.max(bookmarkLastClicked[key],idx);
+        for(let j=lo;j<=hi;j++){if(cb.checked)sel.add(names[j]);else sel.delete(names[j])}
+      }else{
+        if(cb.checked)sel.add(name);else sel.delete(name);
+      }
+      bookmarkLastClicked[key]=idx;
+      renderBookmarkUI();
+    });
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='bm-load';btn.textContent=name;btn.title=`Load “${name}”`;
+    btn.addEventListener('click',()=>{
+      loadBookmarkFromCollection(key,name);
+      if(closeManagerOnLoad&&$('bookmarkManagerDialog').open)$('bookmarkManagerDialog').close();
+    });
+    row.append(cb,btn);
+    container.appendChild(row);
+  });
+}
+function syncSelectAllCheckbox(cb,infoEl,key){
+  const total=Object.keys(bookmarkCollections[key]).length,selected=bookmarkSelection[key].size;
+  cb.disabled=total===0;
+  cb.checked=total>0&&selected===total;
+  cb.indeterminate=selected>0&&selected<total;
+  infoEl.textContent=selected>0?`${selected} of ${total} selected`:total>0?`${total} saved`:'Empty';
+}
+function renderBookmarkUI(){
+  pruneSelections();
+  const bmCount=Object.keys(bookmarkCollections.bookmarks).length;
+  const bundleCount=Object.keys(bookmarkCollections.bundle).length;
+  $('bookmarksCount').textContent=String(bmCount);
+  $('bundleCount').textContent=String(bundleCount);
+  $('mgrBookmarksCount').textContent=String(bmCount);
+  $('mgrBundleCount').textContent=String(bundleCount);
+  $('mgrBookmarksCountMobile').textContent=String(bmCount);
+  $('mgrBundleCountMobile').textContent=String(bundleCount);
+  const isBm=activeBookmarkTab==='bookmarks';
+  $('tabBookmarks').classList.toggle('active',isBm);$('tabBookmarks').setAttribute('aria-selected',String(isBm));
+  $('tabBundle').classList.toggle('active',!isBm);$('tabBundle').setAttribute('aria-selected',String(!isBm));
+  $('mgrTabBookmarks').classList.toggle('active',isBm);$('mgrTabBookmarks').setAttribute('aria-selected',String(isBm));
+  $('mgrTabBundle').classList.toggle('active',!isBm);$('mgrTabBundle').setAttribute('aria-selected',String(!isBm));
+  $('mgrBookmarksPane').classList.toggle('mobile-hidden',!isBm);
+  $('mgrBundlePane').classList.toggle('mobile-hidden',isBm);
+  // Sidebar active list
+  renderCollectionList($('sidebarBookmarkList'),activeBookmarkTab);
+  syncSelectAllCheckbox($('sidebarSelectAll'),$('sidebarSelectionInfo'),activeBookmarkTab);
+  const activeSelCount=bookmarkSelection[activeBookmarkTab].size;
+  $('sidebarLoadBookmark').disabled=activeSelCount!==1;
+  $('sidebarRenameBookmark').disabled=activeSelCount!==1;
+  $('sidebarDeleteBookmark').disabled=activeSelCount===0;
+  $('sidebarTransferBookmarks').classList.toggle('hidden',!isBm);
+  $('sidebarTransferBundle').classList.toggle('hidden',isBm);
+  $('sidebarCopyToBundle').disabled=bookmarkSelection.bookmarks.size===0;
+  $('sidebarCopyToBookmarks').disabled=bookmarkSelection.bundle.size===0;
+  $('sidebarMoveToBookmarks').disabled=bookmarkSelection.bundle.size===0;
+  // Manager panes
+  renderCollectionList($('mgrBookmarksList'),'bookmarks',{closeManagerOnLoad:true});
+  renderCollectionList($('mgrBundleList'),'bundle',{closeManagerOnLoad:true});
+  syncSelectAllCheckbox($('mgrSelectAllBookmarks'),$('mgrSelectionInfoBookmarks'),'bookmarks');
+  syncSelectAllCheckbox($('mgrSelectAllBundle'),$('mgrSelectionInfoBundle'),'bundle');
+  const bmSel=bookmarkSelection.bookmarks.size,buSel=bookmarkSelection.bundle.size;
+  $('mgrLoadBookmarks').disabled=bmSel!==1;$('mgrRenameBookmarks').disabled=bmSel!==1;$('mgrDeleteBookmarks').disabled=bmSel===0;$('mgrCopyToBundle').disabled=bmSel===0;
+  $('mgrLoadBundle').disabled=buSel!==1;$('mgrRenameBundle').disabled=buSel!==1;$('mgrDeleteBundle').disabled=buSel===0;$('mgrCopyToBookmarks').disabled=buSel===0;$('mgrMoveToBookmarks').disabled=buSel===0;
+  // Dynamic export button label & clear bundle state
+  const exportLabel=bundleCount>0?'Export bundle to file…':'Export bookmarks to file…';
+  $('exportBookmarksFile').textContent=exportLabel;
+  $('mgrExportBookmarksFile').textContent=exportLabel;
+  $('clearBundle').disabled=bundleCount===0;
+  $('mgrClearBundle').disabled=bundleCount===0;
+  // Undo bar
+  const hasUndo=!!bundleUndoState;
+  $('sidebarUndoBar').classList.toggle('hidden',!hasUndo);
+  $('mgrUndoBar').classList.toggle('hidden',!hasUndo);
+  if(hasUndo){$('sidebarUndoText').textContent=bundleUndoState.label;$('mgrUndoText').textContent=bundleUndoState.label}
+}
 
 // ---------- UI ----------
 function updateFamilyUI(){const g=$('generatorType').value,ev=$('evaluationType').value;
@@ -1231,16 +1722,316 @@ for(const [r,i] of [[$('outRealDir'),$('outImagDir')],[$('inRealDir'),$('inImagD
 $('animMode').onchange=()=>{$('pathControls').style.display=$('animMode').value==='path'?'block':'none';$('degreeControls').style.display=$('animMode').value==='degree'?'block':'none';animPlaying=false;$('playBtn').textContent='Play';clearInterval(animTimer);clearTimeout(completeAdvanceTimer);renderToken++;animFrame=0;trail=[];fixedIds=previewIds=completeIds=null;updateInputControlState();if($('animMode').value==='path')rebuildPath()};
 $('matrixPreset').onchange=()=>applyMatrixPreset($('matrixPreset').value);$('matrixAlphabet').addEventListener('input',()=>{$('matrixPreset').value='';});$('pathPreset').onchange=()=>applyPathPreset($('pathPreset').value);['pathExpr','tStart','tEnd','pathN','endpoint'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='pathExpr')$('pathPreset').value='';fixedIds=previewIds=completeIds=null;trail=[];rebuildPath();if($('animMode').value==='path')renderAnimationFrame()}));['fixedSubset','previewBudget'].forEach(id=>$(id).addEventListener('change',()=>{fixedIds=previewIds=null;if($('animMode').value==='path')renderAnimationFrame()}));$('pathRenderMode').onchange=()=>{renderToken++;clearTimeout(completeAdvanceTimer);if($('animMode').value==='path')renderAnimationFrame()};$('playBtn').onclick=()=>{if(!animPlaying&&$('animMode').value==='path'&&$('pathRenderMode').value==='complete'){let f;try{f=makeFamily()}catch(e){toast(e.message);return}const N=BigInt(Math.max(1,parseInt($('pathN').value)||1));maybeWarnAnimation(targetCount(f),N,playAnimation,()=>{$('pathRenderMode').value='preview';playAnimation()})}else playAnimation()};$('prevFrame').onclick=()=>advanceFrame(-1);$('nextFrame').onclick=()=>advanceFrame(1);$('restartAnim').onclick=()=>{renderToken++;clearTimeout(completeAdvanceTimer);animFrame=0;trail=[];renderAnimationFrame()};
 $('exportPreset').onchange=()=>{const v=$('exportPreset').value;if(v){const [w,h]=v.split('x');$('exportW').value=w;$('exportH').value=h}};$('exportBtn').onclick=exportPNG;$('presentationBtn').onclick=()=>{document.body.classList.add('presentation');setTimeout(resizeAll,0)};
-function defaultBookmarkName(){const d=new Date(),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');return `Bookmark ${date} ${d.toLocaleTimeString()}`}
-function saveBookmark(n){const b=loadBookmarks();b[n]=stateForBookmark();const localOk=persistBookmarks(b);loadBookmarks(n);$('bookmarkName').value=n;toast(localOk?'Bookmark saved':'Bookmark saved in page URL (browser storage unavailable)')}
-let bookmarkPendingOverwrite='';
-$('saveBookmark').onclick=()=>{const n=$('bookmarkName').value.trim()||defaultBookmarkName(),b=loadBookmarks();if(Object.hasOwn(b,n)){bookmarkPendingOverwrite=n;$('overwriteBookmarkText').textContent=`A bookmark named “${n}” already exists. Overwrite it with the current settings?`;$('overwriteBookmarkDialog').showModal();$('cancelOverwriteBookmark').focus();return}saveBookmark(n)};$('loadBookmark').onclick=()=>{const b=loadBookmarks(),n=$('bookmarkList').value;if(b[n]){applyBookmark(b[n]);toast(`Loaded ${n}`)}};
-$('cancelOverwriteBookmark').onclick=()=>{bookmarkPendingOverwrite='';$('overwriteBookmarkDialog').close()};
-$('confirmOverwriteBookmark').onclick=()=>{const n=bookmarkPendingOverwrite;if(!n)return;bookmarkPendingOverwrite='';$('overwriteBookmarkDialog').close();saveBookmark(n)};
-let bookmarkPendingDelete='';
-$('deleteBookmark').onclick=()=>{const n=$('bookmarkList').value;if(!n)return;bookmarkPendingDelete=n;$('deleteBookmarkText').textContent=`Delete “${n}”? This cannot be undone.`;$('deleteBookmarkDialog').showModal();$('cancelDeleteBookmark').focus()};
-$('cancelDeleteBookmark').onclick=()=>{bookmarkPendingDelete='';$('deleteBookmarkDialog').close()};
-$('confirmDeleteBookmark').onclick=()=>{const n=bookmarkPendingDelete;if(!n)return;const b=loadBookmarks();if(Object.hasOwn(b,n)){delete b[n];persistBookmarks(b);loadBookmarks();toast(`Deleted ${n}`)}bookmarkPendingDelete='';$('deleteBookmarkDialog').close()};
+function localDateStamp(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function defaultBookmarkName(){const d=new Date();return `Bookmark ${localDateStamp()} ${d.toLocaleTimeString()}`}
+function setBookmarkNameInputs(v){$('bookmarkName').value=v;$('mgrBookmarkName').value=v}
+$('bookmarkName').addEventListener('input',()=>{$('mgrBookmarkName').value=$('bookmarkName').value});
+$('mgrBookmarkName').addEventListener('input',()=>{$('bookmarkName').value=$('mgrBookmarkName').value});
+function setActiveBookmarkTab(key){activeBookmarkTab=key;renderBookmarkUI()}
+$('tabBookmarks').onclick=()=>setActiveBookmarkTab('bookmarks');
+$('tabBundle').onclick=()=>setActiveBookmarkTab('bundle');
+$('mgrTabBookmarks').onclick=()=>setActiveBookmarkTab('bookmarks');
+$('mgrTabBundle').onclick=()=>setActiveBookmarkTab('bundle');
+$('openBookmarkManager').onclick=()=>{$('mgrBookmarkName').value=$('bookmarkName').value;renderBookmarkUI();$('bookmarkManagerDialog').showModal()};
+$('closeBookmarkManager').onclick=()=>$('bookmarkManagerDialog').close();
+function saveCurrentToCollection(key,name){
+  if(key==='bundle')bundleUndoState=null;
+  bookmarkCollections[key][name]=stateForBookmark();
+  bookmarkSelection[key].clear();bookmarkSelection[key].add(name);
+  lastLoadedBookmark={collection:key,name};
+  const saved=persistCollection(key);
+  setBookmarkNameInputs(name);
+  renderBookmarkUI();
+  const label=COLLECTION_LABELS[key];
+  const msg=saved?`Saved “${name}” to ${label}.`:`Saved “${name}” to ${label} in memory only (browser storage unavailable). Export a .f3x file to keep it.`;
+  setBookmarkFeedback(msg,!saved);toast(msg,saved?2200:4000);
+}
+let pendingOverwrite=null;
+function requestSaveToCollection(key){
+  const name=$('bookmarkName').value.trim()||defaultBookmarkName();
+  if(Object.hasOwn(bookmarkCollections[key],name)){
+    pendingOverwrite={key,name};
+    $('overwriteBookmarkText').textContent=`A bookmark named “${name}” already exists in ${COLLECTION_LABELS[key]}. Overwrite it with the current settings?`;
+    $('overwriteBookmarkDialog').showModal();$('cancelOverwriteBookmark').focus();return;
+  }
+  saveCurrentToCollection(key,name);
+}
+$('saveToBookmarks').onclick=$('mgrSaveToBookmarks').onclick=()=>requestSaveToCollection('bookmarks');
+$('saveToBundle').onclick=$('mgrSaveToBundle').onclick=()=>requestSaveToCollection('bundle');
+$('cancelOverwriteBookmark').onclick=()=>{$('overwriteBookmarkDialog').close()};
+$('overwriteBookmarkDialog').addEventListener('close',()=>{pendingOverwrite=null});
+$('confirmOverwriteBookmark').onclick=()=>{const req=pendingOverwrite;if(!req)return;pendingOverwrite=null;$('overwriteBookmarkDialog').close();saveCurrentToCollection(req.key,req.name)};
+function loadBookmarkFromCollection(key,name){
+  const state=bookmarkCollections[key][name];
+  if(!state)return;
+  applyBookmark(state);
+  lastLoadedBookmark={collection:key,name};
+  renderBookmarkUI();
+  toast(key==='bundle'?`Loaded “${name}” from Bookmark bundle`:`Loaded “${name}”`);
+}
+function selectedNamesSorted(key){return sortedBookmarkNames(bookmarkCollections[key]).filter(n=>bookmarkSelection[key].has(n))}
+function loadSelectedFromCollection(key,{closeManager=false}={}){
+  const names=selectedNamesSorted(key);
+  if(names.length!==1)return;
+  loadBookmarkFromCollection(key,names[0]);
+  if(closeManager&&$('bookmarkManagerDialog').open)$('bookmarkManagerDialog').close();
+}
+$('sidebarLoadBookmark').onclick=()=>loadSelectedFromCollection(activeBookmarkTab);
+$('mgrLoadBookmarks').onclick=()=>loadSelectedFromCollection('bookmarks',{closeManager:true});
+$('mgrLoadBundle').onclick=()=>loadSelectedFromCollection('bundle',{closeManager:true});
+// Rename
+let pendingRename=null;
+function openRenameForCollection(key){
+  const names=selectedNamesSorted(key);
+  if(names.length!==1)return;
+  pendingRename={key,oldName:names[0]};
+  $('renameBookmarkContext').textContent=`Renaming in ${COLLECTION_LABELS[key]}: “${names[0]}”`;
+  $('renameBookmarkInput').value=names[0];
+  $('renameBookmarkError').textContent='';
+  $('renameBookmarkDialog').showModal();
+  $('renameBookmarkInput').focus();$('renameBookmarkInput').select();
+}
+function submitRenameBookmark(){
+  if(!pendingRename)return;
+  const {key,oldName}=pendingRename,newName=$('renameBookmarkInput').value.trim();
+  if(!newName){$('renameBookmarkError').textContent='Enter a bookmark name.';$('renameBookmarkInput').focus();return}
+  if(newName===oldName){$('renameBookmarkDialog').close();return}
+  if(Object.hasOwn(bookmarkCollections[key],newName)){
+    $('renameBookmarkError').textContent=`A bookmark named “${newName}” already exists in ${COLLECTION_LABELS[key]}.`;
+    $('renameBookmarkInput').focus();return;
+  }
+  const map=bookmarkCollections[key];
+  if(key==='bundle')bundleUndoState=null;
+  map[newName]=map[oldName];delete map[oldName];
+  if(bookmarkSelection[key].has(oldName)){bookmarkSelection[key].delete(oldName);bookmarkSelection[key].add(newName)}
+  if(lastLoadedBookmark&&lastLoadedBookmark.collection===key&&lastLoadedBookmark.name===oldName)lastLoadedBookmark={collection:key,name:newName};
+  const saved=persistCollection(key);
+  $('renameBookmarkDialog').close();
+  renderBookmarkUI();
+  const msg=saved?`Renamed “${oldName}” to “${newName}”.`:`Renamed in memory only (browser storage unavailable).`;
+  setBookmarkFeedback(msg,!saved);toast(msg,saved?2200:4000);
+}
+$('sidebarRenameBookmark').onclick=()=>openRenameForCollection(activeBookmarkTab);
+$('mgrRenameBookmarks').onclick=()=>openRenameForCollection('bookmarks');
+$('mgrRenameBundle').onclick=()=>openRenameForCollection('bundle');
+$('cancelRenameBookmark').onclick=()=>$('renameBookmarkDialog').close();
+$('confirmRenameBookmark').onclick=submitRenameBookmark;
+$('renameBookmarkInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitRenameBookmark()}});
+$('renameBookmarkDialog').addEventListener('close',()=>{pendingRename=null;$('renameBookmarkError').textContent=''});
+// Delete (single & bulk)
+let pendingDelete=null;
+function openDeleteForCollection(key){
+  const names=selectedNamesSorted(key);
+  if(!names.length)return;
+  pendingDelete={key,names};
+  const label=COLLECTION_LABELS[key];
+  if(names.length===1){
+    $('deleteBookmarkTitle').textContent='Delete bookmark?';
+    $('deleteBookmarkText').textContent=`Delete “${names[0]}” from ${label}? This cannot be undone.`;
+  }else{
+    const preview=names.slice(0,5).map(n=>`“${n}”`).join(', ')+(names.length>5?`, and ${names.length-5} more`:'');
+    $('deleteBookmarkTitle').textContent=`Delete ${names.length} bookmarks?`;
+    $('deleteBookmarkText').textContent=`Delete ${names.length} selected bookmarks from ${label} (${preview})? This cannot be undone.`;
+  }
+  $('deleteBookmarkDialog').showModal();$('cancelDeleteBookmark').focus();
+}
+$('sidebarDeleteBookmark').onclick=()=>openDeleteForCollection(activeBookmarkTab);
+$('mgrDeleteBookmarks').onclick=()=>openDeleteForCollection('bookmarks');
+$('mgrDeleteBundle').onclick=()=>openDeleteForCollection('bundle');
+$('cancelDeleteBookmark').onclick=()=>$('deleteBookmarkDialog').close();
+$('deleteBookmarkDialog').addEventListener('close',()=>{pendingDelete=null});
+$('confirmDeleteBookmark').onclick=()=>{
+  const req=pendingDelete;if(!req)return;
+  pendingDelete=null;$('deleteBookmarkDialog').close();
+  let deleted=0;
+  for(const n of req.names){
+    if(Object.hasOwn(bookmarkCollections[req.key],n)){delete bookmarkCollections[req.key][n];bookmarkSelection[req.key].delete(n);deleted++}
+  }
+  if(req.key==='bundle'&&deleted>0)bundleUndoState=null;
+  const saved=persistCollection(req.key);
+  renderBookmarkUI();
+  const msg=deleted===1?`Deleted “${req.names[0]}”.`:`Deleted ${pluralBookmarks(deleted)} from ${COLLECTION_LABELS[req.key]}.`;
+  setBookmarkFeedback(saved?msg:`${msg} (browser storage unavailable)`,!saved);toast(msg);
+};
+// Select all
+function toggleSelectAll(key,checked){
+  bookmarkSelection[key].clear();
+  if(checked)for(const n of Object.keys(bookmarkCollections[key]))bookmarkSelection[key].add(n);
+  bookmarkLastClicked[key]=null;
+  renderBookmarkUI();
+}
+$('sidebarSelectAll').onchange=()=>toggleSelectAll(activeBookmarkTab,$('sidebarSelectAll').checked);
+$('mgrSelectAllBookmarks').onchange=()=>toggleSelectAll('bookmarks',$('mgrSelectAllBookmarks').checked);
+$('mgrSelectAllBundle').onchange=()=>toggleSelectAll('bundle',$('mgrSelectAllBundle').checked);
+// Transfers between collections
+function transferSelected(fromKey,toKey,{move=false}={}){
+  const names=selectedNamesSorted(fromKey);
+  if(!names.length)return;
+  const entries=names.map(name=>({name,state:bookmarkCollections[fromKey][name]}));
+  const res=mergeIncomingBookmarks(bookmarkCollections[toKey],entries);
+  if(fromKey==='bundle'||toKey==='bundle')bundleUndoState=null;
+  if(move){
+    for(const n of names){delete bookmarkCollections[fromKey][n];bookmarkSelection[fromKey].delete(n)}
+    if(lastLoadedBookmark&&lastLoadedBookmark.collection===fromKey&&names.includes(lastLoadedBookmark.name)){
+      const movedEntry=res.added.find(x=>x.fromName===lastLoadedBookmark.name);
+      lastLoadedBookmark=movedEntry?{collection:toKey,name:movedEntry.toName}:Object.hasOwn(bookmarkCollections[toKey],lastLoadedBookmark.name)?{collection:toKey,name:lastLoadedBookmark.name}:null;
+    }
+  }
+  const savedTo=persistCollection(toKey);
+  const savedFrom=move?persistCollection(fromKey):true;
+  renderBookmarkUI();
+  const msg=formatMergeSummary(move?'Moved':'Copied',COLLECTION_LABELS[toKey],res,{movedCount:move?names.length:0});
+  const ok=savedTo&&savedFrom;
+  setBookmarkFeedback(ok?msg:`${msg} Warning: could not save to browser storage.`,!ok);
+  toast(msg,ok?2600:4200);
+}
+$('sidebarCopyToBundle').onclick=$('mgrCopyToBundle').onclick=()=>transferSelected('bookmarks','bundle',{move:false});
+$('sidebarCopyToBookmarks').onclick=$('mgrCopyToBookmarks').onclick=()=>transferSelected('bundle','bookmarks',{move:false});
+$('sidebarMoveToBookmarks').onclick=$('mgrMoveToBookmarks').onclick=()=>transferSelected('bundle','bookmarks',{move:true});
+// File import / export & Clear bundle + Undo
+let pendingBundleConfirm=null;
+function openBundleConfirm({title,text,confirmLabel,onConfirm}){
+  pendingBundleConfirm=onConfirm;
+  $('confirmBundleTitle').textContent=title;
+  $('confirmBundleText').textContent=text;
+  $('confirmBundleAction').textContent=confirmLabel;
+  $('confirmBundleDialog').showModal();
+  $('cancelBundleAction').focus();
+}
+$('cancelBundleAction').onclick=()=>$('confirmBundleDialog').close();
+$('confirmBundleDialog').addEventListener('close',()=>{pendingBundleConfirm=null});
+$('confirmBundleAction').onclick=()=>{const fn=pendingBundleConfirm;pendingBundleConfirm=null;$('confirmBundleDialog').close();if(fn)fn()};
+function applyBundleReplace(bookmarks,fileName){
+  const prevCount=Object.keys(bookmarkCollections.bundle).length;
+  if(prevCount>0){
+    bundleUndoState={label:`Replaced bundle (was ${pluralBookmarks(prevCount)}).`,previous:cloneJson(bookmarkCollections.bundle)};
+  }else{
+    bundleUndoState=null;
+  }
+  const fresh=emptyBookmarkMap();
+  const res=mergeIncomingBookmarks(fresh,bookmarks);
+  bookmarkCollections.bundle=fresh;
+  bookmarkSelection.bundle.clear();
+  bookmarkLastClicked.bundle=null;
+  activeBookmarkTab='bundle';
+  const saved=persistCollection('bundle');
+  renderBookmarkUI();
+  const details=[];
+  if(res.renamed.length)details.push(`${res.renamed.length} renamed`);
+  if(res.skipped.length)details.push(`${res.skipped.length} duplicate skipped`);
+  const suffix=details.length?` (${details.join(', ')})`:'';
+  const msg=`Replaced Bookmark bundle with ${pluralBookmarks(res.added.length)} from “${fileName}”${suffix}.`;
+  setBookmarkFeedback(saved?msg:`${msg} Warning: could not save to browser storage.`,!saved);
+  toast(msg,3000);
+}
+function applyBundleAppend(bookmarks,fileName){
+  const res=mergeIncomingBookmarks(bookmarkCollections.bundle,bookmarks);
+  if(res.added.length>0)bundleUndoState=null;
+  activeBookmarkTab='bundle';
+  const saved=persistCollection('bundle');
+  renderBookmarkUI();
+  const msg=bookmarks.length===0
+    ?`Imported 0 bookmarks from “${fileName}”.`
+    :formatMergeSummary('Appended',COLLECTION_LABELS.bundle,res);
+  setBookmarkFeedback(saved?msg:`${msg} Warning: could not save to browser storage.`,!saved);
+  toast(msg,3000);
+}
+let pendingFileImportMode='replace';
+function triggerBundleImport(mode){
+  pendingFileImportMode=mode;
+  const input=$('bundleFileInput');
+  input.value='';
+  input.click();
+}
+$('replaceBundleFile').onclick=$('mgrReplaceBundleFile').onclick=()=>triggerBundleImport('replace');
+$('appendBundleFile').onclick=$('mgrAppendBundleFile').onclick=()=>triggerBundleImport('append');
+$('bundleFileInput').addEventListener('change',async()=>{
+  const file=$('bundleFileInput').files?.[0];
+  if(!file)return;
+  let text='';
+  try{text=await file.text()}catch{
+    const msg=`Could not read “${file.name}”.`;
+    setBookmarkFeedback(msg,true);toast(msg,4000);return;
+  }
+  const parsed=parseAndValidateF3x(text);
+  if(!parsed.ok){
+    setBookmarkFeedback(parsed.error,true);toast(parsed.error,4500);return;
+  }
+  if(pendingFileImportMode==='append'){
+    applyBundleAppend(parsed.bookmarks,file.name);
+    return;
+  }
+  const existingCount=Object.keys(bookmarkCollections.bundle).length;
+  if(existingCount>0){
+    openBundleConfirm({
+      title:'Replace Bookmark bundle?',
+      text:`Replace ${pluralBookmarks(existingCount)} currently in Bookmark bundle with ${pluralBookmarks(parsed.bookmarks.length)} from “${file.name}”? Your primary Bookmarks collection will not be modified.`,
+      confirmLabel:'Replace bundle',
+      onConfirm:()=>applyBundleReplace(parsed.bookmarks,file.name)
+    });
+  }else{
+    applyBundleReplace(parsed.bookmarks,file.name);
+  }
+});
+function requestClearBundle(){
+  const count=Object.keys(bookmarkCollections.bundle).length;
+  if(!count)return;
+  openBundleConfirm({
+    title:'Clear Bookmark bundle?',
+    text:`Remove all ${pluralBookmarks(count)} from Bookmark bundle? Your primary Bookmarks collection will not be affected.`,
+    confirmLabel:'Clear bundle',
+    onConfirm:()=>{
+      bundleUndoState={label:`Cleared ${pluralBookmarks(count)} from bundle.`,previous:cloneJson(bookmarkCollections.bundle)};
+      bookmarkCollections.bundle=emptyBookmarkMap();
+      bookmarkSelection.bundle.clear();
+      bookmarkLastClicked.bundle=null;
+      const saved=persistCollection('bundle');
+      renderBookmarkUI();
+      const msg=`Cleared ${pluralBookmarks(count)} from Bookmark bundle.`;
+      setBookmarkFeedback(saved?msg:`${msg} Warning: could not save to browser storage.`,!saved);
+      toast(msg,2600);
+    }
+  });
+}
+$('clearBundle').onclick=$('mgrClearBundle').onclick=requestClearBundle;
+function undoBundleAction(){
+  if(!bundleUndoState)return;
+  bookmarkCollections.bundle=makeBookmarkMap(bundleUndoState.previous);
+  bundleUndoState=null;
+  bookmarkSelection.bundle.clear();
+  bookmarkLastClicked.bundle=null;
+  const saved=persistCollection('bundle');
+  renderBookmarkUI();
+  const msg='Restored previous Bookmark bundle.';
+  setBookmarkFeedback(saved?msg:`${msg} Warning: could not save to browser storage.`,!saved);
+  toast(msg);
+}
+$('sidebarUndoBtn').onclick=$('mgrUndoBtn').onclick=undoBundleAction;
+function exportCollectionToFile(){
+  const bundleCount=Object.keys(bookmarkCollections.bundle).length;
+  const sourceKey=bundleCount>0?'bundle':'bookmarks';
+  const sourceMap=bookmarkCollections[sourceKey];
+  const count=Object.keys(sourceMap).length;
+  const json=serializeF3xFile(sourceMap);
+  const date=localDateStamp();
+  const filename=sourceKey==='bundle'?`f3x-bundle-${date}.f3x`:`f3x-bookmarks-${date}.f3x`;
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.download=filename;a.href=url;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const msg=`Exported ${pluralBookmarks(count)} from ${COLLECTION_LABELS[sourceKey]} to ${filename}.`;
+  setBookmarkFeedback(msg,false);toast(msg,2600);
+}
+$('exportBookmarksFile').onclick=$('mgrExportBookmarksFile').onclick=exportCollectionToFile;
+window.addEventListener('storage',e=>{if(e.key===BOOKMARK_STORAGE_KEY||e.key===BUNDLE_STORAGE_KEY)reloadCollectionsFromStorage()});
+window.addEventListener('hashchange',()=>{
+  if(!decodeBookmarksFromHash())return;
+  const migration=migrateBookmarksFromHash();
+  pruneSelections();
+  renderBookmarkUI();
+  notifyHashMigration(migration);
+});
 $('pinCompare').onclick=async()=>{const c=await compositeSnapshot();$('compareImg').src=c.toDataURL();$('comparePanel').style.display='block';$('outputPane').style.width='50%';$('comparePanel').style.opacity=$('compareOpacity').value;toast('Pinned current view')};$('unpinCompare').onclick=()=>{$('comparePanel').style.display='none';$('outputPane').style.width='';$('overlayCompare').checked=false};$('overlayCompare').onchange=()=>{$('comparePanel').style.pointerEvents='none';if($('overlayCompare').checked){$('comparePanel').style.inset='0';$('comparePanel').style.background='transparent';$('comparePanel').style.border='0'}else{$('comparePanel').style.inset='0 0 0 50%';$('comparePanel').style.background='#050608';$('comparePanel').style.borderLeft='1px solid #333'}};$('compareOpacity').oninput=()=>$('comparePanel').style.opacity=$('compareOpacity').value;
 
 // pointer interactions
@@ -1295,11 +2086,11 @@ $('hoverBudget').onchange=()=>{interactionIdsCache=null};
 // Pause animation advancement while native select menus are being interacted with. This avoids browser menu flicker under continuous canvas updates.
 const sidebar=$('sidebar');let uiResumeTimer=null;function pauseForMenu(){animationUiPaused=true;clearTimeout(uiResumeTimer)}function resumeAfterMenu(){clearTimeout(uiResumeTimer);uiResumeTimer=setTimeout(()=>{animationUiPaused=false;if(animPlaying&&$('animMode').value==='path'&&$('pathRenderMode').value==='complete'&&$('renderStyle').value!=='points'&&processed>=totalTarget)renderAnimationFrame()},100)}
 sidebar.addEventListener('pointerdown',e=>{if(e.target instanceof HTMLSelectElement)pauseForMenu()});sidebar.addEventListener('focusin',e=>{if(e.target instanceof HTMLSelectElement)pauseForMenu()});sidebar.addEventListener('change',e=>{if(e.target instanceof HTMLSelectElement)resumeAfterMenu()});sidebar.addEventListener('focusout',e=>{if(e.target instanceof HTMLSelectElement)resumeAfterMenu()});
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('presentation')){document.body.classList.remove('presentation');setTimeout(resizeAll,0);return}if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;const map={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(map[e.key]){e.preventDefault();const step=Number($('keyStep').value)*(e.shiftKey?.1:e.altKey?10:1),cam=$('layout').value==='split'?cams.in:cams.out,d=screenDeltaToComplex(map[e.key][0]*step*cam.zoom,map[e.key][1]*step*cam.zoom,cam,$('layout').value==='split'?'in':'out');setZ(getZ().add(d),true)}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('presentation')){document.body.classList.remove('presentation');setTimeout(resizeAll,0);return}if(document.querySelector('dialog[open]'))return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;const map={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(map[e.key]){e.preventDefault();const step=Number($('keyStep').value)*(e.shiftKey?.1:e.altKey?10:1),cam=$('layout').value==='split'?cams.in:cams.out,d=screenDeltaToComplex(map[e.key][0]*step*cam.zoom,map[e.key][1]*step*cam.zoom,cam,$('layout').value==='split'?'in':'out');setZ(getZ().add(d),true)}});
 window.addEventListener('resize',resizeAll);new ResizeObserver(resizeAll).observe($('main'));
 
 // initial
-loadBookmarks();reconcileGeneratorForEvaluation();updateFamilyUI();updateLayout();countForUI();rebuildPath();updateInputControlState();resizeAll();setTimeout(()=>requestRender(false),80);
+initBookmarkCollections();reconcileGeneratorForEvaluation();updateFamilyUI();updateLayout();countForUI();rebuildPath();updateInputControlState();resizeAll();setTimeout(()=>requestRender(false),80);
 </script>
 </body>
 </html>

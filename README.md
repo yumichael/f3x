@@ -66,12 +66,38 @@ The app is built for interactive exploration rather than one-off static plotting
 - optional axes, ticks, unit circle, path display, and input trail;
 - pan, zoom, fit, and locked-camera workflows;
 - output transforms such as `F(z)`, `1/F(z)`, `log F(z)`, and `F(z)/|F(z)|`;
-- built-in curation, bookmarks, comparison pinning, and PNG export;
+- built-in curation, two-collection bookmarks with `.f3x` export/import, comparison pinning, and PNG export;
 - a small mathematical expression language for paths, custom bases, recurrences, and matrix entries;
 - built-in path presets, including several Lissajous curves and smoothly looping in-out spirals;
 - transformation/matrix presets aimed at visually rich Möbius and matrix-word experiments.
 
 Choose a view under **Built-in curation** at the top of the sidebar and click **Load** to open it at its saved input and camera position. Press **Play** in the Animation section to run its saved path.
+
+## Bookmarks and bookmark bundles
+
+The **Bookmarks** section sits right below **Built-in curation** so both collections stay immediately accessible during ordinary exploration, and a **Manage…** button opens a side-by-side desktop manager (adapting into a single-column tabbed sheet on mobile viewports).
+
+The app maintains two independently editable collections, both persisted in browser `localStorage` across sessions:
+
+- **Bookmarks** — your primary collection of saved configurations.
+- **Bookmark bundle** — an independent staging collection for organizing bookmarks for import, export, sharing, and archival. The bundle is not tied to any external file.
+
+### Managing collections
+
+- **Save, load, rename, and delete:** Save the current view directly into either collection (**Save to Bookmarks** or **Save to bundle**; overwriting an existing name in the target collection requires confirmation). Click any bookmark name to load it immediately, or select items with checkboxes (including **Select all** and Shift-click range selection) to **Load**, **Rename**, or **Delete** in either collection.
+- **Transfers between collections:** Use **Copy to bundle** from **Bookmarks**, or **Copy to bookmarks** and **Move to bookmarks** from **Bookmark bundle**.
+- **Snapshot independence and conflict handling:** Copying creates independent deep snapshots—editing, renaming, or deleting a bookmark in one collection never alters the other. During collection transfers and file imports, incoming bookmarks with identical names *and* complete saved configurations are skipped, and conflicting names automatically receive numerical suffixes starting with ` (2)` (`Name (2)`, `Name (3)`, …). Existing bookmarks are never silently overwritten.
+
+### `.f3x` file export, import, and restoration
+
+- **File format:** Exports and imports use a single versioned JSON format with a `.f3x` extension (`format: "f3x-bookmarks"`, `version: 1`, `bookmarks: [{ name, state }, ...]`) that accommodates any number of bookmarks (including empty bundles and legacy v1/v2 saved configurations).
+- **Export:** Click **Export bundle to file…** to export the bundle without modifying either collection. When the bundle is empty, the button switches to **Export bookmarks to file…** and exports the primary **Bookmarks** collection in the same `.f3x` format.
+- **Import:** **Replace bundle from file…** and **Append to bundle from file…** act exclusively on **Bookmark bundle** and validate the file before modifying anything. Destructive replacement (when the bundle is non-empty) and **Clear bundle** require confirmation and support one-step **Undo**.
+- **Restoring a backup:** To restore bookmarks from a `.f3x` file, import it into **Bookmark bundle** (**Replace bundle from file…** or **Append to bundle from file…**), select the desired entries (or **Select all**), and click **Copy to bookmarks** or **Move to bookmarks**.
+
+### Persistence and legacy compatibility
+
+Existing bookmarks stored in `localStorage` (`pveBookmarksV2` and legacy `pveBookmarks`) and previously saved bookmark formats continue to load and round-trip through `.f3x` files. Normal bookmark edits no longer serialize bookmarks into `#pve=...` in the page URL hash. If you open an older URL containing `#pve=...`, its bookmarks are merged non-destructively into **Bookmarks** (skipping identical entries and suffixing conflicts), saved to `localStorage`, and then removed from the URL hash (while preserving any other hash parameters); if browser storage is unavailable, the URL hash is left intact and the app warns you to export a `.f3x` file.
 
 ## Voronoi visualization
 
@@ -130,7 +156,10 @@ To keep exactly the moving subset after a hover, select **Hover behavior → Fix
 
 ### Browser regression checks
 
-With Node.js, Playwright, and its Chromium browser installed, run `node tests/rendering.cjs`. `F3X_PLAYWRIGHT` can select an existing Playwright module, and `F3X_BROWSER` can select an installed Chromium-compatible browser executable. The checks cover the master cap across interaction, animation, and render styles; exact full-family coverage; Pause/Resume and reset; cancellation; automatic fitting; BigInt families; degree sweeps; timer progress during a long render; warmed projection reuse without decoding; and exact raster parity after input, camera, transform, and coloring changes, including shader ranges and Canvas fallback.
+With Node.js, Playwright, and its Chromium browser installed, run `node tests/rendering.cjs` and `node tests/bookmarks.cjs`. `F3X_PLAYWRIGHT` can select an existing Playwright module, and `F3X_BROWSER` can select an installed Chromium-compatible browser executable.
+
+- `tests/rendering.cjs` covers the master cap across interaction, animation, and render styles; exact full-family coverage; Pause/Resume and reset; cancellation; automatic fitting; BigInt families; degree sweeps; timer progress during a long render; warmed projection reuse without decoding; and exact raster parity after input, camera, transform, and coloring changes, including shader ranges and Canvas fallback.
+- `tests/bookmarks.cjs` covers both bookmark collections (`Bookmarks` and `Bookmark bundle`), required action terminology and dynamic export button labeling, direct save/load/rename/overwrite/delete, persistence across reloads, multi-selection and `Select all`, snapshot independence, identical-config skipping and ` (2)` numerical suffixes, `.f3x` export/import/validation, confirmation and undo for bundle replacement and clearing, backup restoration via import + move, desktop side-by-side manager and mobile layout, legacy v1 bookmark compatibility, and `#pve=...` URL-hash migration.
 
 ### Validation and measured frame costs
 
