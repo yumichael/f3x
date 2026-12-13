@@ -73,6 +73,28 @@ The app is built for interactive exploration rather than one-off static plotting
 
 Choose a view under **Built-in curation** at the top of the sidebar and click **Load** to open it at its saved input and camera position. Press **Play** in the Animation section to run its saved path.
 
+## Bookmarks
+
+Open **Bookmarks** or **Bookmark bundle** from the top of the sidebar. Bookmarks is your main collection for exploring saved configurations. The bundle is an independent collection for organizing, sharing, and archiving bookmarks. Both collections persist in the browser. You can switch between them in the manager, including on a narrow screen.
+
+Use **Save current settings** in either collection. Leave the name blank to use a timestamp. Each row has a **Load** button that opens the saved view. Select one row to rename it, or use the checkboxes and **Select all** for bulk copying, moving, or deletion.
+
+- In **Bookmarks**, use **Copy to bundle** to gather configurations for export.
+- In **Bookmark bundle**, use **Copy to bookmarks** to keep the source entries, or **Move to bookmarks** to remove them from the bundle after the destination has a copy.
+- Copies are independent snapshots. Transfers and file imports skip a bookmark when the name and all saved settings already match. If the name matches and the settings differ, the app tries suffixes starting with ` (2)`.
+
+### Import and export
+
+Open **Bookmark bundle** to use **Append to bundle from file…** or **Replace bundle from file…**. The app validates the entire file before changing the bundle. Replacing a populated bundle and choosing **Clear bundle** both require confirmation. To recover bookmarks from an archive, append the file to the bundle, select the entries, and copy or move them to Bookmarks.
+
+**Export bundle to file…** downloads the entire bundle. With an empty bundle, the button becomes **Export bookmarks to file…** and downloads the entire primary collection. Both actions produce the same versioned JSON format with a `.f3x` extension and leave both collections as they were. The editable bundle lives in the browser independently of the downloaded or imported file.
+
+The JSON file contains a `format` of `"f3x-bookmarks"`, a file `version` of `1`, and a `bookmarks` array. Each entry contains a `name` and its saved `settings`. The same array supports empty, single-bookmark, and multi-bookmark files. The settings retain their original representation, including configurations created in older versions of the explorer.
+
+### Older bookmarks and links
+
+Bookmarks already in browser storage appear under **Bookmarks**. Older addresses that include `#pve=…` contain a snapshot of an entire collection. Open one in the updated app to merge its entries into Bookmarks, then choose a recovered entry and click **Load** to display it. The app removes the bookmark fragment from the open address after the browser saves the recovered entries. New saves use browser storage, and the file actions provide a portable backup.
+
 ## Voronoi visualization
 
 Voronoi mode treats the currently rendered complex outputs as sites and partitions the visible output plane according to the nearest rendered site. It is intended as a geometric reinterpretation of the same finite family rather than as a separate generator. Sampling therefore matters: a Voronoi diagram made from a subset is the diagram of that subset.
@@ -131,6 +153,8 @@ To keep exactly the moving subset after a hover, select **Hover behavior → Fix
 ### Browser regression checks
 
 With Node.js, Playwright, and its Chromium browser installed, run `node tests/rendering.cjs`. `F3X_PLAYWRIGHT` can select an existing Playwright module, and `F3X_BROWSER` can select an installed Chromium-compatible browser executable. The checks cover the master cap across interaction, animation, and render styles; exact full-family coverage; Pause/Resume and reset; cancellation; automatic fitting; BigInt families; degree sweeps; timer progress during a long render; warmed projection reuse without decoding; and exact raster parity after input, camera, transform, and coloring changes, including shader ranges and Canvas fallback.
+
+Run `node tests/bookmarks.cjs` with the same setup to check both collections, legacy recovery, file round trips, conflict handling, destructive-action confirmation, and mobile selection.
 
 ### Validation and measured frame costs
 
