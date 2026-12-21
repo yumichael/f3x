@@ -73,6 +73,55 @@ The app is built for interactive exploration rather than one-off static plotting
 
 Choose a view under **Built-in curation** at the top of the sidebar and click **Load** to open it at its saved input and camera position. Press **Play** in the Animation section to run its saved path.
 
+## Experimental attractor paths
+
+In **Animation → Path source**, choose **Experimental attractors**. This is a comparison playground, not a committed physics model. Specify places of interest as ellipses or elliptical rings, and generate a deterministic finite path through them. The **Generate** button applies the specification and restarts at the first frame; **Next seed** generates a different path. Path sampling, playback, master render limit, camera, overlays, and bookmarks use the regular path-animation machinery. The path overlay also outlines the regions. Hide **Show path** to see just the artwork, or use the split layout to separate the input trajectory from the family output.
+
+The text specification accepts one region per line:
+```text
+# re, im, real radius, imaginary radius, weight, rotation (degrees), inner fraction
+0, 0, 0.1, 0.1, 1, 0, 0
+0, 1, 0.02, 0.02, 1, 0, 0
+0, -1, 0.02, 0.02, 1, 0, 0
+1.5, 0, 0.5, 0.15, 1, 0, 0
+-1.5, 0, 0.5, 0.15, 1, 0, 0
+0, 0, 3, 3, 0.35, 0, 0.7
+```
+
+The last three fields are optional and default to weight 1, rotation 0, and inner fraction 0. Radii and weights must be positive. An inner fraction of 0.7 gives an elliptical ring from 70% to 100% of the specified radius, so the last example is an exterior annulus (radii 2.1–3). The other five rows are concentrated neighborhoods. The region specification uses mathematical complex-plane coordinates, independent of the screen orientation. **Append region at current input** adds an editable circular region.
+
+### Fourway galactic leaves comparison
+
+Six new built-in curations use the original **fourway galactic leaves** function family and output settings, with the region specification above, seed 2049, 12 visits, 28% travel, 65% variation, 75% circulation, 1,800 samples at 30 FPS, and looping disabled. You can load any of them or change the model within an existing configuration.
+
+| Model | Dynamics | Comparison |
+|---|---|---|
+| Free pulsing gravity field | A single inertial particle subject to all softened wells at once, varying attraction strengths, mild drag, perturbations, and confinement. Elongated regions are modeled by chains of wells; annuli by rings of wells. | Most emergent; can get trapped or miss small regions. |
+| Softened gravity encounters | Independently integrated softened inverse-square orbits in normalized ellipse coordinates, with smooth transfers. | Isolates local gravitational motion from long-range travel. |
+| Pulsing gravity encounters | Varying mass, radial feedback, tangential velocity injection, and a smooth perturbation. | Less repetitive local motion without requiring global capture. |
+| Driven vortex encounters | A radial shell spring, tangential drive, velocity damping, and continuously varying radius/drive. | Swirling local exploration at arbitrary region scales. |
+| Roaming vortex field | A single inertial particle follows a smoothly switching, time-varying elliptical velocity field, with radial attraction and circulation. | No stitched paths; compare the less choreographed continuous travel. |
+| Orbital tour (comparison) | Analytic modulated local orbits and smoothstep-retimed connectors. | Nonphysical, direct baseline for comparison. |
+
+Local encounters normalize coordinates by each region's radii so that small regions do not automatically receive less exploration time. Guided strategies use a seeded, weighted itinerary (first visit each region when there are enough visits, avoid immediate repeats, then favor weights and less-visited regions). In the free field, the visits control sets simulation length rather than a target itinerary; travel is inactive. Circulation is inactive for the softened-gravity and analytic-tour baselines. Variation controls the strength of perturbations or modulation, not a certified measure of mathematical chaos.
+
+The generator explores a bounded batch of up to six candidates and scores them using frame coverage (inside the union of regions) and weighted region coverage. The preview reports occupancy by region; overlapping regions can both count the same frame. The result is reproducible for the same specification and sample count. Coverage is not an aesthetic score, and the free field in particular can miss regions. Generated trajectories are finite; turning on looping can cause a discontinuity at the wrap. Region changes and path seeds are captured in normal bookmarks.
+
+The numerical comparison below uses the shipped settings (percentages rounded; counts are input-region occupancy, not judged artistic quality):
+
+| Model | Frames in regions | Regions visited |
+|---|---:|---:|
+| Free pulsing gravity field | 79% | 2/6 |
+| Softened gravity encounters | 84% | 6/6 |
+| Pulsing gravity encounters | 75% | 6/6 |
+| Driven vortex encounters | 85% | 6/6 |
+| Roaming vortex field | 78% | 6/6 |
+| Orbital tour | 87% | 6/6 |
+
+Ideas for follow-up after comparing the artwork: smoother orbit-to-travel velocity matching rather than pauses at stitched joins; path drawing or click-to-size regions directly on the input canvas; adaptive speed based on output-cloud deformation; score for angular coverage and multiple radii, not just occupancy; a proper closed-trajectory mode; alternate global force exponents and stochastic attractor schedules. Keep the experimental interface until the useful mechanisms are clear.
+
+Run the dependency-free numerical tests with `node tests/attractors.cjs`; `node tests/attractors-ui.cjs` uses Playwright and the same browser configuration as the other browser tests.
+
 ## Bookmarks and bookmark bundles
 
 The **Bookmarks** section sits right below **Built-in curation** so both collections stay immediately accessible during ordinary exploration, and a **Manage…** button opens a side-by-side desktop manager (adapting into a single-column tabbed sheet on mobile viewports).
