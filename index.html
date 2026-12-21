@@ -373,6 +373,8 @@
       <summary>Animation</summary>
       <div class="row"><label>Mode</label><select id="animMode"><option value="static">Static input</option><option value="path" selected>Path animation</option><option value="degree">Degree sweep</option></select></div>
       <div id="pathControls" style="display:block">
+        <div class="row"><label>Path source</label><select id="pathSource" class="grow"><option value="expression">Expression</option><option value="attractors">Experimental attractors</option></select></div>
+        <div id="expressionPathControls">
         <div class="row"><label>Path preset</label><select id="pathPreset" class="grow">
           <option value="">Custom</option>
           <option value="circle">Circle</option>
@@ -398,8 +400,32 @@
           <option value="line">Line sweep</option>
         </select></div>
         <label>z(t)</label><input id="pathExpr" class="wide mono" value="0.72 cos(3 tau t) + 0.72 i sin(4 tau t)" />
-        <div id="pathError" class="error note"></div>
-        <div class="row"><label>t start</label><input id="tStart" type="number" step="0.01" value="0" class="small"><label>end</label><input id="tEnd" type="number" step="0.01" value="1" class="small"></div>
+        </div>
+        <div id="attractorPathControls" class="hidden">
+          <label for="attractorModel">Trajectory model</label>
+          <select id="attractorModel" class="wide">
+            <option value="freeGravity">Free pulsing gravity field</option>
+            <option value="gravity">Softened gravity encounters</option>
+            <option value="pulse">Pulsing gravity encounters</option>
+            <option value="vortex" selected>Driven vortex encounters</option>
+            <option value="field">Roaming vortex field</option>
+            <option value="tour">Orbital tour (comparison)</option>
+          </select>
+          <label for="attractorRegions">Regions (one per line)</label>
+          <textarea id="attractorRegions" class="wide mono" rows="8" spellcheck="false"></textarea>
+          <button id="addAttractorRegion" class="wide" type="button">Append region at current input</button>
+          <div class="note">re, im, real radius, imaginary radius, optional weight, rotation in degrees, inner fraction (0 = filled ellipse).</div>
+          <div class="row"><label for="attractorSeed">Path seed</label><input id="attractorSeed" type="number" min="0" max="4294967295" step="1" value="2049" class="grow"></div>
+          <div class="row"><label for="attractorVisits">Visits</label><input id="attractorVisits" type="number" min="1" max="64" value="12" class="small"></div>
+          <div class="row"><label for="attractorTravel">Travel (%)</label><input id="attractorTravel" type="number" min="5" max="80" value="28" class="small"></div>
+          <div class="row"><label for="attractorChaos">Variation (%)</label><input id="attractorChaos" type="number" min="0" max="100" value="65" class="small"></div>
+          <div class="row"><label for="attractorSwirl">Circulation (%)</label><input id="attractorSwirl" type="number" min="0" max="100" value="75" class="small"></div>
+          <div class="row"><button id="buildAttractor" class="primary grow">Generate</button><button id="nextAttractorSeed" class="grow">Next seed</button></div>
+          <div id="attractorStats" class="note" style="white-space:pre-line"></div>
+          <div class="note">Use Show path to inspect regions and trajectory. Generated paths are finite; looping can jump at the seam.</div>
+        </div>
+        <div id="pathError" class="error note" role="status"></div>
+        <div id="expressionTimeControls" class="row"><label>t start</label><input id="tStart" type="number" step="0.01" value="0" class="small"><label>end</label><input id="tEnd" type="number" step="0.01" value="1" class="small"></div>
         <div class="row"><label>Samples N</label><input id="pathN" type="number" min="1" max="100000" value="960" class="small"><label><input id="endpoint" type="checkbox"> Include endpoint</label></div>
         <div class="row"><label><input id="loopPath" type="checkbox" checked> Loop</label><label>FPS</label><input id="pathFps" type="number" min="1" max="120" value="30" class="small"></div>
         <div class="row"><label>Render mode</label><select id="pathRenderMode"><option value="preview">Realtime Preview</option><option value="complete">Complete Each Frame</option><option value="fixed" selected>Fixed Sample Subset</option></select></div>
@@ -961,7 +987,17 @@ function fitCloudBounds(xs,ys){
 // ---------- Overlay drawing ----------
 const overlay=$('overlayCanvas'),ov=overlay.getContext('2d'),inputCanvas=$('inputCanvas'),inCtx=inputCanvas.getContext('2d');let pathPoints=[],trail=[];
 function drawAxes(ctx,canvas,cam,which,scale=(window.devicePixelRatio||1)){const showAxes=$('showAxes').checked,showCircle=$('showUnitCircle').checked;if(!showAxes&&!showCircle)return;const w=canvas.width,h=canvas.height,dpr=scale,dcam={center:cam.center,zoom:cam.zoom*scale},[ox,oy]=complexToScreen(new C(0,0),dcam,w,h,which);ctx.save();ctx.lineWidth=1*dpr;if(showCircle){ctx.strokeStyle='#8a95a548';ctx.beginPath();ctx.arc(ox,oy,Math.abs(dcam.zoom),0,Math.PI*2);ctx.stroke()}if(showAxes){ctx.strokeStyle='#6c768540';ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.stroke();ctx.fillStyle='#aab3bfaa';ctx.font=`${11*dpr}px system-ui`;ctx.textBaseline='middle';const label=(text,d)=>{const horizontal=Math.abs(d[0])>.5,visible=horizontal?(oy>=0&&oy<=h):(ox>=0&&ox<=w);if(!visible)return;const pad=8*dpr,dist=46*dpr;let x=ox+d[0]*dist,y=oy-d[1]*dist;x=clamp(x,pad,w-pad);y=clamp(y,pad,h-pad);ctx.textAlign=d[0]>0?'left':d[0]<0?'right':'center';ctx.fillText(text,x,y)};const dd=dirs(which);label('+Re',dd.r);label('+Im',dd.i)}ctx.restore()} 
-function drawInputScene(ctx,canvas,cam,which){resize2d(canvas);const w=canvas.width,h=canvas.height,dpr=window.devicePixelRatio||1,dcam={center:cam.center,zoom:cam.zoom*dpr};ctx.clearRect(0,0,w,h);drawAxes(ctx,canvas,cam,which,dpr);if($('animMode').value==='path'&&$('showPath').checked&&pathPoints.length){ctx.save();ctx.strokeStyle='#a9b7cc66';ctx.lineWidth=1*dpr;ctx.beginPath();pathPoints.forEach((p,j)=>{const q=complexToScreen(p,dcam,w,h,which);j?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke();ctx.restore()}if($('showTrail').checked&&trail.length){ctx.save();const op=Number($('trailOpacity').value);ctx.lineWidth=1.5*dpr;for(let j=1;j<trail.length;j++){const a=complexToScreen(trail[j-1],dcam,w,h,which),b=complexToScreen(trail[j],dcam,w,h,which);ctx.strokeStyle=`rgba(255,255,255,${op*j/trail.length})`;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}ctx.restore()}if(!$('showInput').checked)return;const z=getZ(),q=complexToScreen(z,dcam,w,h,which),r=Number($('inputSize').value)*dpr;ctx.fillStyle=$('inputColor').value;ctx.strokeStyle=$('inputOutline').value;ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(q[0],q[1],r,0,Math.PI*2);ctx.fill();ctx.stroke();if($('crosshair').checked){ctx.beginPath();ctx.moveTo(q[0]-r*1.8,q[1]);ctx.lineTo(q[0]+r*1.8,q[1]);ctx.moveTo(q[0],q[1]-r*1.8);ctx.lineTo(q[0],q[1]+r*1.8);ctx.stroke()}}
+function drawAttractorRegions(ctx,cam,w,h,which,dpr){
+  if($('pathSource').value!=='attractors'||!activeAttractorRegions.length)return;
+  ctx.save();ctx.strokeStyle='#e9b94b99';ctx.lineWidth=1*dpr;ctx.setLineDash([4*dpr,3*dpr]);
+  for(const r of activeAttractorRegions){
+    for(const radius of r.inner?[1,r.inner]:[1]){
+      ctx.beginPath();for(let j=0;j<=80;j++){const a=j/80*Math.PI*2,p=regionPoint(r,radius*Math.cos(a),radius*Math.sin(a)),q=complexToScreen(p,cam,w,h,which);j?ctx.lineTo(...q):ctx.moveTo(...q)}ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawInputScene(ctx,canvas,cam,which){resize2d(canvas);const w=canvas.width,h=canvas.height,dpr=window.devicePixelRatio||1,dcam={center:cam.center,zoom:cam.zoom*dpr};ctx.clearRect(0,0,w,h);drawAxes(ctx,canvas,cam,which,dpr);if($('animMode').value==='path'&&$('showPath').checked&&pathPoints.length){drawAttractorRegions(ctx,dcam,w,h,which,dpr);ctx.save();ctx.strokeStyle='#a9b7cc66';ctx.lineWidth=1*dpr;ctx.beginPath();pathPoints.forEach((p,j)=>{const q=complexToScreen(p,dcam,w,h,which);j?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke();ctx.restore()}if($('showTrail').checked&&trail.length){ctx.save();const op=Number($('trailOpacity').value);ctx.lineWidth=1.5*dpr;for(let j=1;j<trail.length;j++){const a=complexToScreen(trail[j-1],dcam,w,h,which),b=complexToScreen(trail[j],dcam,w,h,which);ctx.strokeStyle=`rgba(255,255,255,${op*j/trail.length})`;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}ctx.restore()}if(!$('showInput').checked)return;const z=getZ(),q=complexToScreen(z,dcam,w,h,which),r=Number($('inputSize').value)*dpr;ctx.fillStyle=$('inputColor').value;ctx.strokeStyle=$('inputOutline').value;ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(q[0],q[1],r,0,Math.PI*2);ctx.fill();ctx.stroke();if($('crosshair').checked){ctx.beginPath();ctx.moveTo(q[0]-r*1.8,q[1]);ctx.lineTo(q[0]+r*1.8,q[1]);ctx.moveTo(q[0],q[1]-r*1.8);ctx.lineTo(q[0],q[1]+r*1.8);ctx.stroke()}}
 function drawOverlays(){const layout=$('layout').value;if(layout==='combined')drawInputScene(ov,overlay,cams.out,'out');else{resize2d(overlay);ov.clearRect(0,0,overlay.width,overlay.height);drawAxes(ov,overlay,cams.out,'out');if(layout==='split')drawInputScene(inCtx,inputCanvas,cams.in,'in');}}
 
 // ---------- Render controller ----------
@@ -1206,8 +1242,271 @@ i*z, 1, 1, 1
 1 - i*z, 1, 1, 0`
 };
 function applyMatrixPreset(name){if(!name)return;const p=MATRIX_PRESETS[name];if(!p)return;$('matrixAlphabet').value=p;refreshAfterMathChange(false)}
+// ---------- Experimental attractor paths ----------
+const ATTRACTOR_REGIONS = [
+  '# re, im, real radius, imaginary radius, weight, angle (deg), inner fraction',
+  '0, 0, 0.1, 0.1, 1, 0, 0',
+  '0, 1, 0.02, 0.02, 1, 0, 0',
+  '0, -1, 0.02, 0.02, 1, 0, 0',
+  '1.5, 0, 0.5, 0.15, 1, 0, 0',
+  '-1.5, 0, 0.5, 0.15, 1, 0, 0',
+  '0, 0, 3, 3, 0.35, 0, 0.7'
+].join('\n');
+const ATTRACTOR_MODELS = {
+  freeGravity: 'Free pulsing gravity field',
+  gravity: 'Softened gravity encounters',
+  pulse: 'Pulsing gravity encounters',
+  vortex: 'Driven vortex encounters',
+  field: 'Roaming vortex field',
+  tour: 'Orbital tour (comparison)'
+};
+const ATTRACTOR_DEFAULTS = {
+  pathSource:'expression', attractorModel:'vortex', attractorRegions:ATTRACTOR_REGIONS,
+  attractorSeed:'2049', attractorVisits:'12', attractorTravel:'28', attractorChaos:'65', attractorSwirl:'75'
+};
+function parseAttractorRegions(raw){
+  const regions=[];
+  for(const [i,line] of raw.split(/\r?\n/).entries()){
+    const s=line.split('#')[0].trim();if(!s)continue;
+    const a=s.split(',').map(v=>v.trim());
+    if(a.length<4||a.length>7||a.some(v=>v===''||!Number.isFinite(Number(v))))throw new Error('Region '+(i+1)+': expected 4–7 finite numbers');
+    const [x,y,rx,ry,weight=1,angle=0,inner=0]=a.map(Number);
+    if(Math.max(Math.abs(x),Math.abs(y),rx,ry)>1e6||rx<1e-9||ry<1e-9||weight<=0||weight>1e6||inner<0||inner>=1)throw new Error('Region '+(i+1)+': radii and weight must be positive; inner fraction must be in [0,1)');
+    const theta=(angle%360)*Math.PI/180;
+    regions.push({x,y,rx,ry,weight,inner,cs:Math.cos(theta),sn:Math.sin(theta)});
+  }
+  if(!regions.length||regions.length>32)throw new Error('Specify 1–32 regions');
+  return regions;
+}
+const smooth5 = t => t*t*t*(10+t*(-15+6*t));
+function regionVector(r,x,y){return new C(r.cs*r.rx*x-r.sn*r.ry*y,r.sn*r.rx*x+r.cs*r.ry*y)}
+function regionPoint(r,x,y){const q=regionVector(r,x,y);return new C(r.x+q.re,r.y+q.im)}
+function regionLocal(r,p){const x=p.re-r.x,y=p.im-r.y;return [(r.cs*x+r.sn*y)/r.rx,(-r.sn*x+r.cs*y)/r.ry]}
+function regionContains(r,p){const q=regionLocal(r,p),d=Math.hypot(...q);return d>=r.inner&&d<=1}
+function attractorItinerary(regions,visits,rng){
+  // Weighted fair sampling: every region gets an initial visit when possible;
+  // after that, weight competes against visits already made. Avoid repeats.
+  const counts=regions.map(()=>0),order=[];
+  for(let j=0;j<visits;j++){
+    const unseen=counts.some(n=>n===0);
+    const weights=regions.map((r,i)=>(regions.length>1&&order.at(-1)===i)||(unseen&&counts[i])?0:r.weight/(1+counts[i])**2);
+    let needle=rng()*weights.reduce((a,b)=>a+b,0),i=weights.findIndex(w=>w>0&&(needle-=w)<0);
+    if(i<0)i=weights.findLastIndex(w=>w>0);
+    if(i<0)i=0;
+    counts[i]++;order.push(i);
+  }
+  return order;
+}
+function localEncounter(r,model,rng,chaos,swirl){
+  // Simulate in unit-ellipse coordinates, so a 0.02-wide region can have the
+  // same exploration timescale as a 1-wide one. No hard boundaries/collisions.
+  const phase=rng()*Math.PI*2,offset=rng()*Math.PI*2,sign=rng()<.5?-1:1;
+  const base=r.inner+(1-r.inner)*(.56+.18*rng()),turns=.65+1.1*rng();
+  const d=sign*turns*2*Math.PI,mu=d*d*base**3;
+  let x=base*Math.cos(phase),y=base*Math.sin(phase),vx=-d*y,vy=d*x;
+  vx+=chaos*d*base*.13*Math.cos(offset);vy+=chaos*d*base*.13*Math.sin(offset);
+  const K=384,points=[];
+  if(model==='tour'){
+    for(let j=0;j<=K;j++){
+      const t=j/K,a=phase+d*t+chaos*.32*Math.sin(4*Math.PI*t+offset),rad=r.inner+(1-r.inner)*(.64+chaos*.27*Math.sin(2*Math.PI*t+offset));
+      points.push(regionPoint(r,rad*Math.cos(a),rad*Math.sin(a)));
+    }
+    return points;
+  }
+  const eps=.12;
+  for(let j=0;j<=K;j++){
+    points.push(regionPoint(r,x,y));if(j===K)break;
+    const t=j/K,s=Math.hypot(x,y),h=Math.max(s,1e-6);
+    let ax,ay;
+    if(model==='vortex'){
+      const target=r.inner+(1-r.inner)*(.65+chaos*.22*Math.sin(2*Math.PI*t+offset));
+      const omega=d*(.5+swirl)*(1+.35*chaos*Math.sin(3*Math.PI*t+phase));
+      // A radial shell spring and driven tangential velocity. Drag supplies damping;
+      // a rotating disturbance keeps the encounters from converging to identical ellipses.
+      const tangential=omega*target,radial=-80*(s-target),tx=-tangential*y/h,ty=tangential*x/h;
+      const centripetal=-tangential*tangential/(s*s+.01);
+      ax=radial*x/h+10*(tx-vx)+centripetal*x;
+      ay=radial*y/h+10*(ty-vy)+centripetal*y;
+    }else{
+      const pulse=model==='pulse'?1+.65*chaos*Math.sin(4*Math.PI*t+offset):1;
+      const f=-mu*pulse/(s*s+eps*eps)**1.5;
+      ax=f*x;ay=f*y;
+      if(model==='pulse'){
+        // Tangential injection and weak feedback keep pulsed encounters near the region.
+        const radial=-18*(s-base),vt=d*base*(.65+.5*swirl);
+        ax+=radial*x/h+2*(-vt*y/h-vx);
+        ay+=radial*y/h+2*(vt*x/h-vy);
+      }
+    }
+    if(model!=='gravity'){
+      ax+=chaos*mu*.25*Math.sin(13*t+offset);ay+=chaos*mu*.25*Math.cos(17*t+phase);
+    }
+    vx+=ax/K;vy+=ay/K;x+=vx/K;y+=vy/K;
+    if(![x,y,vx,vy].every(Number.isFinite)||Math.hypot(x,y)>100)throw new Error('Unstable local encounter');
+  }
+  return points;
+}
+function sampleEncounter(points,t){
+  const u=clamp(t,0,1)*(points.length-1),i=Math.floor(u),a=points[i],b=points[Math.min(i+1,points.length-1)];
+  return new C(a.re+(b.re-a.re)*(u-i),a.im+(b.im-a.im)*(u-i));
+}
+function composeEncounters(regions,order,cfg,rng,N){
+  const local=order.map(i=>localEncounter(regions[i],cfg.model,rng,cfg.chaos,cfg.swirl));
+  // Smoothstep also retimes the ends of encounters, giving zero end velocity
+  // on either side of each continuous transfer (no teleportation).
+  const n=order.length,travel=n===1?0:cfg.travel,dwell=1-travel;
+  const total=n*dwell+(n-1)*travel,points=[];
+  for(let k=0;k<N;k++){
+    const u=k/(N-1)*total,j=Math.min(n-1,Math.floor(u)),v=u-j;
+    if(j===n-1||v<=dwell){points.push(sampleEncounter(local[j],smooth5(clamp(v/dwell,0,1))));continue}
+    const a=local[j].at(-1),b=local[j+1][0],s=smooth5((v-dwell)/travel);
+    points.push(new C(a.re+(b.re-a.re)*s,a.im+(b.im-a.im)*s));
+  }
+  return points;
+}
+function roamingField(regions,order,cfg,rng,N){
+  // A single continuous inertial particle, rather than separate encounter
+  // curves. The dominant vortex rotates according to the seeded itinerary.
+  // Its radial velocity field seeks a shell and its tangential velocity
+  // field drives circulation. Blend fields during transfers.
+  const first=regions[order[0]],phase=order.map(()=>rng()*2*Math.PI),sign=order.map(()=>rng()<.5?-1:1);
+  const radius=first.inner+(1-first.inner)*.65;
+  let p=regionPoint(first,radius*Math.cos(phase[0]),radius*Math.sin(phase[0])),v=new C(),points=[];
+  const travel=cfg.travel,dwell=1-travel,total=order.length*dwell+(order.length-1)*travel;
+  const steps=Math.max(1,Math.ceil(total*240/(N-1))),dt=total/((N-1)*steps);
+  function field(j,t,p){
+    const r=regions[order[j]],[x,y]=regionLocal(r,p),s=Math.hypot(x,y);
+    const h=Math.sqrt(s*s+1e-6),target=r.inner+(1-r.inner)*(.64+.22*cfg.chaos*Math.sin(2*Math.PI*t+phase[j]));
+    const radial=-18*(s-target),omega=sign[j]*(3+8*cfg.swirl)*(1+.45*cfg.chaos*Math.sin(5*t+phase[j]));
+    return regionVector(r,(radial*x-omega*target*y)/h,(radial*y+omega*target*x)/h);
+  }
+  for(let k=0;k<N;k++){
+    points.push(p);if(k===N-1)break;
+    for(let s=0;s<steps;s++){
+      const t=(k*steps+s)*dt,j=Math.min(order.length-1,Math.floor(t)),u=t-j;
+      let target=field(j,t,p);
+      if(j<order.length-1&&u>dwell){
+        const w=smooth5((u-dwell)/travel),b=field(j+1,t,p);
+        target=new C(target.re*(1-w)+b.re*w,target.im*(1-w)+b.im*w);
+      }
+      // Smoothed velocity feedback adds inertia; no instantaneous velocity changes.
+      const mix=1-Math.exp(-30*dt);
+      v=new C(v.re+(target.re-v.re)*mix,v.im+(target.im-v.im)*mix);
+      p=new C(p.re+v.re*dt,p.im+v.im*dt);
+    }
+  }
+  return points;
+}
+function freeGravityField(regions,cfg,rng,N){
+  // A true global test particle: all wells act simultaneously, without an
+  // itinerary. Elongated regions use a short chain of wells, rings use a
+  // circle of wells. The long-range confinement grows smoothly outside the map.
+  const center=new C(regions.reduce((a,r)=>a+r.x,0)/regions.length,regions.reduce((a,r)=>a+r.y,0)/regions.length);
+  const scale=Math.max(...regions.map(r=>Math.hypot(r.x-center.re,r.y-center.im)+Math.max(r.rx,r.ry)));
+  const maxWeight=Math.max(...regions.map(r=>r.weight)),sources=[];
+  for(const r of regions){
+    const localScale=Math.sqrt(r.rx*r.ry)/scale,locations=[];
+    if(r.inner){
+      for(let j=0;j<8;j++){const a=j*Math.PI/4,q=(1+r.inner)/2;locations.push(regionPoint(r,q*Math.cos(a),q*Math.sin(a)))}
+    }else if(Math.max(r.rx,r.ry)>2*Math.min(r.rx,r.ry)){
+      for(const u of [-.6,0,.6])locations.push(regionPoint(r,r.rx>r.ry?u:0,r.rx>r.ry?0:u));
+    }else locations.push(new C(r.x,r.y));
+    for(const p of locations)sources.push({
+      x:(p.re-center.re)/scale,y:(p.im-center.im)/scale,
+      mass:.6*(r.weight/maxWeight)*localScale**1.5/locations.length,
+      eps:Math.max(.002,localScale*.3/Math.sqrt(locations.length)),phase:2*Math.PI*rng()
+    });
+  }
+  const start=regions[Math.floor(rng()*regions.length)],a=2*Math.PI*rng(),q=start.inner+(1-start.inner)*.65,initial=regionPoint(start,q*Math.cos(a),q*Math.sin(a));
+  let x=(initial.re-center.re)/scale,y=(initial.im-center.im)/scale,vx=-.5*Math.sin(a),vy=.5*Math.cos(a);
+  const total=cfg.visits*1.5,sub=Math.max(1,Math.ceil(total*640/(N-1))),dt=total/((N-1)*sub),points=[];
+  for(let k=0;k<N;k++){
+    points.push(new C(center.re+scale*x,center.im+scale*y));if(k===N-1)break;
+    for(let j=0;j<sub;j++){
+      const t=(k*sub+j)*dt,d=Math.hypot(x,y),wall=-4*Math.max(0,d-1.1)**2;
+      let ax=wall*x-.07*vx+.08*cfg.chaos*Math.cos(2.3*t+a),ay=wall*y-.07*vy+.08*cfg.chaos*Math.sin(1.7*t+a);
+      for(const src of sources){
+        const dx=x-src.x,dy=y-src.y,amp=src.mass*(1+.85*cfg.chaos*Math.sin(t*1.4+src.phase)),f=-amp/(dx*dx+dy*dy+src.eps*src.eps)**1.5;
+        ax+=f*(dx+cfg.swirl*.08*dy);ay+=f*(dy-cfg.swirl*.08*dx);
+      }
+      vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;
+    }
+  }
+  return points;
+}
+function scoreAttractorPath(regions,points){
+  const hits=regions.map(()=>0);let outside=0;
+  for(const p of points){
+    if(!Number.isFinite(p.re)||!Number.isFinite(p.im))throw new Error('Nonfinite trajectory');
+    let found=false;for(let j=0;j<regions.length;j++)if(regionContains(regions[j],p)){hits[j]++;found=true}
+    if(!found)outside++;
+  }
+  const coverage=1-outside/points.length;
+  // Prefer both total coverage and weighted visits; a path that stays in just
+  // one region should not win simply because it achieves 100% containment.
+  const mass=regions.reduce((a,r)=>a+r.weight,0);
+  const balance=hits.reduce((a,h,i)=>a+regions[i].weight*Math.min(1,h/(points.length*.5*regions[i].weight/mass)),0)/mass;
+  return {hits,coverage,balance,score:.45*coverage+.55*balance};
+}
+function generateAttractorPath(regions,cfg,N){
+  let best=null;
+  const trials=Math.min(6,Math.max(1,Math.floor(200000/(N*regions.length))));
+  for(let trial=0;trial<trials;trial++){
+    const rng=rng32(splitmix32((cfg.seed+trial)>>>0)),order=attractorItinerary(regions,cfg.visits,rng);
+    try{
+      const points=cfg.model==='freeGravity'?freeGravityField(regions,cfg,rng,N):cfg.model==='field'?roamingField(regions,order,cfg,rng,N):composeEncounters(regions,order,cfg,rng,N);
+      const stats=scoreAttractorPath(regions,points);
+      if(!best||stats.score>best.stats.score)best={points,stats,order,trial,trials};
+    }catch(e){if(trial===trials-1&&!best)throw e}
+  }
+  return best;
+}
+function attractorConfig(){
+  const read=(id,min,max,integer=false)=>{
+    const raw=$(id).value,v=Number(raw);
+    if(!raw.trim()||!Number.isFinite(v)||v<min||v>max||(integer&&!Number.isInteger(v)))throw new Error(id+' must be '+(integer?'an integer ':'')+'in ['+min+', '+max+']');
+    return v;
+  };
+  const model=$('attractorModel').value;
+  if(!Object.hasOwn(ATTRACTOR_MODELS,model))throw new Error('Unknown attractor model');
+  return {model,seed:read('attractorSeed',0,4294967295,true),visits:read('attractorVisits',1,64,true),travel:read('attractorTravel',5,80)/100,chaos:read('attractorChaos',0,100)/100,swirl:read('attractorSwirl',0,100)/100};
+}
+let activeAttractorRegions=[];
+function updatePathSourceUI(){
+  const generated=$('pathSource').value==='attractors';
+  $('expressionPathControls').classList.toggle('hidden',generated);
+  $('attractorPathControls').classList.toggle('hidden',!generated);
+  $('expressionTimeControls').classList.toggle('hidden',generated);
+  $('endpoint').disabled=generated;
+  const model=$('attractorModel').value;
+  $('attractorTravel').disabled=model==='freeGravity';
+  $('attractorSwirl').disabled=model==='gravity'||model==='tour';
+}
+function buildAttractorPath(N){
+  if(!Number.isInteger(N)||N<2||N>100000)throw new Error('Generated paths need 2–100,000 samples');
+  const regions=parseAttractorRegions($('attractorRegions').value),cfg=attractorConfig(),result=generateAttractorPath(regions,cfg,N);
+  activeAttractorRegions=regions;
+  const {coverage,hits}=result.stats;
+  $('attractorStats').textContent=Math.round(100*coverage)+'% of frames in regions · '+hits.filter(n=>n>0).length+'/'+regions.length+' visited · candidate '+(result.trial+1)+'/'+result.trials+'\n'+hits.map((h,i)=>(i+1)+': '+Math.round(100*h/N)+'%').join(' · ');
+  return result.points;
+}
+
 function applyPathPreset(name){const p=PATH_PRESETS[name];if(!p)return;$('pathExpr').value=p.expr;$('tStart').value=p.start;$('tEnd').value=p.end;$('pathN').value=p.N;$('endpoint').checked=false;$('loopPath').checked=p.loop;animFrame=0;trail=[];fixedIds=previewIds=completeIds=null;rebuildPath();if($('animMode').value==='path')renderAnimationFrame()}
-function rebuildPath(){pathPoints=[];try{pathFn=compileExpr($('pathExpr').value);$('pathError').textContent='';const N=Math.max(1,parseInt($('pathN').value)||1),a=Number($('tStart').value),b=Number($('tEnd').value),incl=$('endpoint').checked;const denom=incl?Math.max(1,N-1):N;const drawN=Math.min(N,3000);for(let j=0;j<drawN;j++){const k=Math.min(N-1,Math.floor(j*N/drawN)),t=N===1?a:a+(b-a)*k/denom;pathPoints.push(pathFn({t,k,N}))}drawOverlays();return true}catch(e){pathFn=null;$('pathError').textContent=e.message;return false}}
+function rebuildPath(){
+  pathPoints=[];activeAttractorRegions=[];updatePathSourceUI();$('attractorStats').textContent='';
+  try{
+    const N=Math.max(1,parseInt($('pathN').value)||1),drawN=Math.min(N,3000);
+    if($('pathSource').value==='attractors'){
+      const points=buildAttractorPath(N);pathFn=({k})=>points[clamp(k,0,points.length-1)];
+      for(let j=0;j<drawN;j++)pathPoints.push(points[Math.round(j*(N-1)/Math.max(1,drawN-1))]);
+    }else{
+      pathFn=compileExpr($('pathExpr').value);
+      const a=Number($('tStart').value),b=Number($('tEnd').value),denom=$('endpoint').checked?Math.max(1,N-1):N;
+      for(let j=0;j<drawN;j++){const k=Math.min(N-1,Math.floor(j*N/drawN)),t=N===1?a:a+(b-a)*k/denom;pathPoints.push(pathFn({t,k,N}))}
+    }
+    $('pathError').textContent='';drawOverlays();return true;
+  }catch(e){pathFn=null;activeAttractorRegions=[];pathPoints=[];$('pathError').textContent=e.message;drawOverlays();return false}
+}
 function pathZFor(k){if(!pathFn&&!rebuildPath())return getZ();const N=Math.max(1,parseInt($('pathN').value)||1),a=Number($('tStart').value),b=Number($('tEnd').value),den=$('endpoint').checked?Math.max(1,N-1):N,t=N===1?a:a+(b-a)*k/den;return pathFn({t,k,N})}
 function sampledIds(f,wantValue){const want=BigInt(Math.max(1,Math.floor(Number(wantValue)||1))),limit=targetCount(f),n=want<limit?want:limit,seed=Number($('seed').value)>>>0,perm=makePermuter(f.total,seed),len=Number(n>BigInt(Number.MAX_SAFE_INTEGER)?BigInt(Number.MAX_SAFE_INTEGER):n);if(n>1000000n&&f.total>4294967295n)toast('Very large sampled subsets with huge families may use substantial memory');if(f.total<=4294967295n){const a=new Uint32Array(len);for(let i=0;i<len;i++)a[i]=perm.at(i);return a}const a=new Array(len);for(let i=0;i<len;i++)a[i]=perm.at(BigInt(i));return a}
 function sequentialIds(f){if(targetCount(f)<f.total)return sampledIds(f,targetCount(f));const len=Number(f.total);if(f.total<=4294967295n){const a=new Uint32Array(len);for(let i=0;i<len;i++)a[i]=i;return a}const a=new Array(len);for(let i=0;i<len;i++)a[i]=BigInt(i);return a}
@@ -1215,8 +1514,8 @@ function renderDirectFrame(ids,f,z,status){const frameStart=now();renderToken++;
 function scheduleCompleteAdvance(frameStarted){clearTimeout(completeAdvanceTimer);if(!animPlaying||animationUiPaused)return;const fps=Math.max(1,Number($('pathFps').value)||30),delay=Math.max(0,1000/fps-(now()-frameStarted));completeAdvanceTimer=setTimeout(()=>{if(animPlaying&&!animationUiPaused&&$('animMode').value==='path'&&$('pathRenderMode').value==='complete')advanceFrame(1)},delay)}
 
 function renderAnimationFrame(){clearTimeout(completeAdvanceTimer);const mode=$('animMode').value;if(mode==='path'){if(!pathFn&&!rebuildPath())return;const N=Math.max(1,parseInt($('pathN').value)||1);animFrame=clamp(animFrame,0,N-1);const z=pathZFor(animFrame);$('zRe').value=z.re;$('zIm').value=z.im;const last=trail.at(-1);if(!last||Math.hypot(last.re-z.re,last.im-z.im)>1e-12)trail.push(z);const tl=Math.max(1,parseInt($('trailLength').value)||40);if(trail.length>tl)trail.splice(0,trail.length-tl);drawOverlays();let f;try{f=makeFamily()}catch(e){toast(e.message);return}const rm=$('pathRenderMode').value,backend=chooseBackend(f),frameStarted=now();if(rm==='fixed'){if(!fixedIds)fixedIds=sampledIds(f,$('fixedSubset').value);renderDirectFrame(fixedIds,f,z,'Fixed subset frame')}else if(rm==='preview'){if(!previewIds)previewIds=sampledIds(f,$('previewBudget').value);renderDirectFrame(previewIds,f,z,'Realtime preview')}else if($('renderStyle').value==='points'){if(!completeIds)completeIds=sequentialIds(f);renderDirectFrame(completeIds,f,z,'Complete frame')}else{const DIRECT_CPU_LIMIT=100000n;if(backend==='gpu'||f.total<=DIRECT_CPU_LIMIT){if(!completeIds)completeIds=sequentialIds(f);renderDirectFrame(completeIds,f,z,'Complete frame');scheduleCompleteAdvance(frameStarted)}else{requestRender(false,()=>scheduleCompleteAdvance(frameStarted));return}}}else if(mode==='degree'){const max=Math.max(0,parseInt($('sweepMax').value)||0);animFrame=clamp(animFrame,0,max);$('degree').value=animFrame;if($('sweepType').value==='current'){$('exactBtn').classList.add('active');$('upToBtn').classList.remove('active')}else{$('upToBtn').classList.add('active');$('exactBtn').classList.remove('active')}countForUI();requestRender(false)}}
-function advanceFrame(d){const mode=$('animMode').value;if(mode==='path'){const N=Math.max(1,parseInt($('pathN').value)||1);let n=animFrame+d,wrapped=false;if(n>=N){n=$('loopPath').checked?0:N-1;wrapped=$('loopPath').checked}if(n<0){n=$('loopPath').checked?N-1:0;wrapped=$('loopPath').checked}if(wrapped)trail=[];animFrame=n}else if(mode==='degree'){const N=Math.max(0,parseInt($('sweepMax').value)||0)+1;let n=animFrame+d;if(n>=N)n=$('loopSweep').checked?0:N-1;if(n<0)n=$('loopSweep').checked?N-1:0;animFrame=n}renderAnimationFrame()}
-function playAnimation(){animPlaying=!animPlaying;$('playBtn').textContent=animPlaying?'Pause':'Play';clearInterval(animTimer);clearTimeout(completeAdvanceTimer);if(!animPlaying)return;const fps=$('animMode').value==='degree'?Number($('sweepFps').value):Number($('pathFps').value);animTimer=setInterval(()=>{if(animationUiPaused)return;if($('pathRenderMode').value==='complete'&&$('animMode').value==='path'&&$('renderStyle').value!=='points')return;advanceFrame(1)},1000/Math.max(1,fps));renderAnimationFrame()}
+function advanceFrame(d){const mode=$('animMode').value;if(mode==='path'){const N=Math.max(1,parseInt($('pathN').value)||1);let n=animFrame+d,wrapped=false;if(n>=N){n=$('loopPath').checked?0:N-1;wrapped=$('loopPath').checked}if(n<0){n=$('loopPath').checked?N-1:0;wrapped=$('loopPath').checked}if(wrapped)trail=[];animFrame=n;if(d>0&&animPlaying&&$('pathSource').value==='attractors'&&!$('loopPath').checked&&n===N-1){animPlaying=false;clearInterval(animTimer);clearTimeout(completeAdvanceTimer);$('playBtn').textContent='Play'}}else if(mode==='degree'){const N=Math.max(0,parseInt($('sweepMax').value)||0)+1;let n=animFrame+d;if(n>=N)n=$('loopSweep').checked?0:N-1;if(n<0)n=$('loopSweep').checked?N-1:0;animFrame=n}renderAnimationFrame()}
+function playAnimation(){if(!animPlaying&&$('animMode').value==='path'){if(!pathFn&&!rebuildPath())return;if($('pathSource').value==='attractors'&&!$('loopPath').checked&&animFrame>=Number($('pathN').value)-1){animFrame=0;trail=[]}}animPlaying=!animPlaying;$('playBtn').textContent=animPlaying?'Pause':'Play';clearInterval(animTimer);clearTimeout(completeAdvanceTimer);if(!animPlaying)return;const fps=$('animMode').value==='degree'?Number($('sweepFps').value):Number($('pathFps').value);animTimer=setInterval(()=>{if(animationUiPaused)return;if($('pathRenderMode').value==='complete'&&$('animMode').value==='path'&&$('renderStyle').value!=='points')return;advanceFrame(1)},1000/Math.max(1,fps));renderAnimationFrame()}
 
 // ---------- Export / compare / bookmarks ----------
 async function compositeSnapshot(){const c=document.createElement('canvas');c.width=$('glCanvas').width;c.height=$('glCanvas').height;const x=c.getContext('2d');x.fillStyle=$('bgColor').value;x.fillRect(0,0,c.width,c.height);x.drawImage($('glCanvas'),0,0);x.drawImage(cpu,0,0);x.drawImage(overlay,0,0);return c}
@@ -1241,13 +1540,14 @@ const BOOKMARK_CONTROL_IDS=[
   'generatorType','evaluationType','alphabet','degree','transitionMode','transitionMatrix','sparseMode','sparseCount','sparseGap','integerSign','integerBound','sumMode','sumA','sumB','l1Mode','l1A','l1B','weightedMode','weightedA','weightedB','permValues','partitionN','partitionMaxPart','partitionMaxParts','matrixPreset','matrixAlphabet','basisType','basisExpr','factorPreset','factorExpr','recurrenceVariant','initialWExpr','quadraticVariant','recurrenceExpr','matrixObservation','transform','precision','zRe','zIm','renderDrag','hoverInput','hoverBehavior','hoverBudget','showInput','inputSize','inputColor','inputOutline','crosshair','keyStep',
   'layout','renderStyle','voronoiShowPoints','voronoiFillCells','voronoiShowWalls','voronoiCellOpacity','voronoiCellColorMode','voronoiWallMode','voronoiWallColor','voronoiWallColor2','voronoiWallThickness','voronoiWallOpacity','pointSize','pointOpacity','pointColor','colorMode','tone','exposure','bgColor','renderAmount','customAmount','seed',
   'autoFit','lockCamera','outRealDir','outImagDir','inRealDir','inImagDir','showAxes','showUnitCircle',
-  'animMode','pathPreset','pathExpr','tStart','tEnd','pathN','endpoint','loopPath','pathFps','pathRenderMode','previewBudget','fixedSubset','showPath','showTrail','trailLength','trailOpacity',
+  'animMode','pathPreset','pathExpr',...Object.keys(ATTRACTOR_DEFAULTS),'tStart','tEnd','pathN','endpoint','loopPath','pathFps','pathRenderMode','previewBudget','fixedSubset','showPath','showTrail','trailLength','trailOpacity',
   'sweepMax','sweepType','sweepFps','loopSweep','exportW','exportH','exportPreset','exportAxes','exportInput','exportPath','transparentExport','compareOpacity'
 ];
 function controlValue(id){const e=$(id);return e.type==='checkbox'?e.checked:e.value}
 function setControlValue(id,v){const e=$(id);if(!e||v==null)return;if(e.type==='checkbox')e.checked=!!v;else e.value=String(v)}
 function stateForBookmark(){const controls={};for(const id of BOOKMARK_CONTROL_IDS)controls[id]=controlValue(id);return {version:2,controls,degreeMode:$('upToBtn').classList.contains('active')?'upTo':'exact',cams:{out:{re:cams.out.center.re,im:cams.out.center.im,zoom:cams.out.zoom},in:{re:cams.in.center.re,im:cams.in.center.im,zoom:cams.in.zoom}}}}
 function applyBookmark(s,{renderSavedInput=false}={}){renderToken++;animPlaying=false;clearInterval(animTimer);clearTimeout(completeAdvanceTimer);clearTimeout(hoverSettleTimer);$('playBtn').textContent='Play';trail=[];fixedIds=previewIds=completeIds=null;interactionIdsCache=null;
+  for(const [id,value] of Object.entries(ATTRACTOR_DEFAULTS))setControlValue(id,value);
   if(s?.version>=2&&s.controls){
     // Restore the real-axis directions first; the valid imaginary choices depend on them.
     for(const id of BOOKMARK_CONTROL_IDS)if(!['outImagDir','inImagDir'].includes(id))setControlValue(id,s.controls[id]);
@@ -1266,7 +1566,8 @@ function applyBookmark(s,{renderSavedInput=false}={}){renderToken++;animPlaying=
   $('customAmountRow').style.display=$('renderAmount').value==='custom'?'flex':'none';
   $('pathControls').style.display=$('animMode').value==='path'?'block':'none';$('degreeControls').style.display=$('animMode').value==='degree'?'block':'none';
   reconcileGeneratorForEvaluation();reconcileEvaluationForGenerator();updateFamilyUI();updateInputControlState();updateLayout();countForUI();rebuildPath();drawOverlays();
-  if(renderSavedInput)animFrame=0;
+  if(renderSavedInput||$('pathSource').value==='attractors')animFrame=0;
+  if(renderSavedInput&&$('pathSource').value==='attractors'&&$('animMode').value==='path'&&pathFn){const z=pathZFor(0);$('zRe').value=z.re;$('zIm').value=z.im}
   if(renderSavedInput||$('animMode').value==='static')requestRender(false);else renderAnimationFrame();
 }
 const CURATION_COMMON_CONTROLS={
@@ -1284,7 +1585,7 @@ const CURATION_COMMON_CONTROLS={
   pointSize:'1',pointColor:'#8ab4ff',tone:'log',exposure:'4',bgColor:'#050608',
   renderAmount:'all',customAmount:'250000',seed:'123456789',autoFit:false,lockCamera:true,
   outRealDir:'up',outImagDir:'right',inRealDir:'up',inImagDir:'right',showAxes:false,showUnitCircle:false,
-  animMode:'path',pathPreset:'',tStart:'0',tEnd:'1',pathN:'960',endpoint:false,loopPath:true,
+  ...ATTRACTOR_DEFAULTS,animMode:'path',pathPreset:'',tStart:'0',tEnd:'1',pathN:'960',endpoint:false,loopPath:true,
   pathFps:'30',pathRenderMode:'fixed',showPath:false,showTrail:true,trailLength:'40',trailOpacity:'0.4',
   sweepMax:'18',sweepType:'current',sweepFps:'2',loopSweep:true,exportW:'1920',exportH:'1080',
   exportPreset:'',exportAxes:false,exportInput:true,exportPath:true,transparentExport:false,compareOpacity:'0.5'
@@ -1359,6 +1660,15 @@ const BUILT_IN_CURATIONS=[
     outputCamera:{re:-0.021910357391183077,im:-0.06246433275712321,zoom:237.00454280930916}
   }
 ];
+// Full snapshots using the same existing family, output camera and appearance.
+const galacticLeaves=BUILT_IN_CURATIONS.find(c=>c.name==='fourway galactic leaves');
+for(const [model,label] of Object.entries(ATTRACTOR_MODELS)){
+  BUILT_IN_CURATIONS.push({
+    ...galacticLeaves,name:'fourway galactic leaves — '+label,inputCamera:{re:0,im:0,zoom:82},
+    controls:{...galacticLeaves.controls,...ATTRACTOR_DEFAULTS,pathSource:'attractors',attractorModel:model,
+      pathN:'1800',loopPath:false,showPath:true,showTrail:true}
+  });
+}
 for(const [index,curation] of BUILT_IN_CURATIONS.entries()){
   const option=document.createElement('option');
   option.value=String(index);
@@ -1366,12 +1676,12 @@ for(const [index,curation] of BUILT_IN_CURATIONS.entries()){
   $('curationList').appendChild(option);
 }
 $('loadCuration').onclick=()=>{
-  const {name,controls,degreeMode,outputCamera}=BUILT_IN_CURATIONS[$('curationList').selectedIndex];
+  const {name,controls,degreeMode,outputCamera,inputCamera}=BUILT_IN_CURATIONS[$('curationList').selectedIndex];
   applyBookmark({
     version:2,
     controls:{...CURATION_COMMON_CONTROLS,...controls},
     degreeMode,
-    cams:{out:outputCamera,in:{re:0,im:0,zoom:230}}
+    cams:{out:outputCamera,in:inputCamera??{re:0,im:0,zoom:230}}
   },{renderSavedInput:true});
   toast(`Loaded ${name}`);
 };
@@ -1720,7 +2030,17 @@ for(const [r,i] of [[$('outRealDir'),$('outImagDir')],[$('inRealDir'),$('inImagD
 ['inputSize','inputColor','inputOutline','crosshair','showInput','showTrail','trailLength','trailOpacity','showPath'].forEach(id=>$(id).addEventListener('input',drawOverlays));
 ['zRe','zIm'].forEach(id=>$(id).addEventListener('change',()=>{drawOverlays();if($('animMode').value==='static')requestRender(true)}));
 $('animMode').onchange=()=>{$('pathControls').style.display=$('animMode').value==='path'?'block':'none';$('degreeControls').style.display=$('animMode').value==='degree'?'block':'none';animPlaying=false;$('playBtn').textContent='Play';clearInterval(animTimer);clearTimeout(completeAdvanceTimer);renderToken++;animFrame=0;trail=[];fixedIds=previewIds=completeIds=null;updateInputControlState();if($('animMode').value==='path')rebuildPath()};
-$('matrixPreset').onchange=()=>applyMatrixPreset($('matrixPreset').value);$('matrixAlphabet').addEventListener('input',()=>{$('matrixPreset').value='';});$('pathPreset').onchange=()=>applyPathPreset($('pathPreset').value);['pathExpr','tStart','tEnd','pathN','endpoint'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='pathExpr')$('pathPreset').value='';fixedIds=previewIds=completeIds=null;trail=[];rebuildPath();if($('animMode').value==='path')renderAnimationFrame()}));['fixedSubset','previewBudget'].forEach(id=>$(id).addEventListener('change',()=>{fixedIds=previewIds=null;if($('animMode').value==='path')renderAnimationFrame()}));$('pathRenderMode').onchange=()=>{renderToken++;clearTimeout(completeAdvanceTimer);if($('animMode').value==='path')renderAnimationFrame()};$('playBtn').onclick=()=>{if(!animPlaying&&$('animMode').value==='path'&&$('pathRenderMode').value==='complete'){let f;try{f=makeFamily()}catch(e){toast(e.message);return}const N=BigInt(Math.max(1,parseInt($('pathN').value)||1));maybeWarnAnimation(targetCount(f),N,playAnimation,()=>{$('pathRenderMode').value='preview';playAnimation()})}else playAnimation()};$('prevFrame').onclick=()=>advanceFrame(-1);$('nextFrame').onclick=()=>advanceFrame(1);$('restartAnim').onclick=()=>{renderToken++;clearTimeout(completeAdvanceTimer);animFrame=0;trail=[];renderAnimationFrame()};
+function regenerateAttractor(reset=true){
+  animPlaying=false;$('playBtn').textContent='Play';clearInterval(animTimer);clearTimeout(completeAdvanceTimer);
+  if(reset)animFrame=0;trail=[];fixedIds=previewIds=completeIds=null;
+  if(rebuildPath()&&$('animMode').value==='path')renderAnimationFrame();
+}
+$('pathSource').onchange=()=>{if($('pathSource').value==='attractors'){$('loopPath').checked=false;$('showPath').checked=true}regenerateAttractor()};
+$('buildAttractor').onclick=()=>regenerateAttractor();
+$('addAttractorRegion').onclick=()=>{const z=getZ();$('attractorRegions').value=$('attractorRegions').value.trimEnd()+'\n'+Number(z.re.toPrecision(8))+', '+Number(z.im.toPrecision(8))+', 0.1, 0.1, 1, 0, 0';$('attractorRegions').focus();$('attractorRegions').setSelectionRange($('attractorRegions').value.length,$('attractorRegions').value.length);regenerateAttractor()};
+['attractorModel','attractorRegions','attractorSeed','attractorVisits','attractorTravel','attractorChaos','attractorSwirl'].forEach(id=>$(id).addEventListener('change',()=>{if($('pathSource').value==='attractors')regenerateAttractor()}));
+$('nextAttractorSeed').onclick=()=>{$('attractorSeed').value=(Number($('attractorSeed').value)+1)>>>0;regenerateAttractor()};
+$('matrixPreset').onchange=()=>applyMatrixPreset($('matrixPreset').value);$('matrixAlphabet').addEventListener('input',()=>{$('matrixPreset').value='';});$('pathPreset').onchange=()=>applyPathPreset($('pathPreset').value);['pathExpr','tStart','tEnd','pathN','endpoint'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='pathExpr')$('pathPreset').value='';if($('pathSource').value==='attractors'){regenerateAttractor();return}fixedIds=previewIds=completeIds=null;trail=[];rebuildPath();if($('animMode').value==='path')renderAnimationFrame()}));['fixedSubset','previewBudget'].forEach(id=>$(id).addEventListener('change',()=>{fixedIds=previewIds=null;if($('animMode').value==='path')renderAnimationFrame()}));$('pathRenderMode').onchange=()=>{renderToken++;clearTimeout(completeAdvanceTimer);if($('animMode').value==='path')renderAnimationFrame()};$('playBtn').onclick=()=>{if(!animPlaying&&$('animMode').value==='path'&&$('pathRenderMode').value==='complete'){let f;try{f=makeFamily()}catch(e){toast(e.message);return}const N=BigInt(Math.max(1,parseInt($('pathN').value)||1));maybeWarnAnimation(targetCount(f),N,playAnimation,()=>{$('pathRenderMode').value='preview';playAnimation()})}else playAnimation()};$('prevFrame').onclick=()=>advanceFrame(-1);$('nextFrame').onclick=()=>advanceFrame(1);$('restartAnim').onclick=()=>{renderToken++;clearTimeout(completeAdvanceTimer);animFrame=0;trail=[];renderAnimationFrame()};
 $('exportPreset').onchange=()=>{const v=$('exportPreset').value;if(v){const [w,h]=v.split('x');$('exportW').value=w;$('exportH').value=h}};$('exportBtn').onclick=exportPNG;$('presentationBtn').onclick=()=>{document.body.classList.add('presentation');setTimeout(resizeAll,0)};
 function localDateStamp(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function defaultBookmarkName(){const d=new Date();return `Bookmark ${localDateStamp()} ${d.toLocaleTimeString()}`}
@@ -2090,7 +2410,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classLi
 window.addEventListener('resize',resizeAll);new ResizeObserver(resizeAll).observe($('main'));
 
 // initial
-initBookmarkCollections();reconcileGeneratorForEvaluation();updateFamilyUI();updateLayout();countForUI();rebuildPath();updateInputControlState();resizeAll();setTimeout(()=>requestRender(false),80);
+$('attractorRegions').value=ATTRACTOR_REGIONS;initBookmarkCollections();reconcileGeneratorForEvaluation();updateFamilyUI();updateLayout();countForUI();rebuildPath();updateInputControlState();resizeAll();setTimeout(()=>requestRender(false),80);
 </script>
 </body>
 </html>
