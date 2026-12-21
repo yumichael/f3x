@@ -1023,3 +1023,14 @@ Design a convenient collection-management interface that works well on both desk
 Preserve existing user bookmarks and compatibility with previously saved bookmark configurations. Review the existing URL-based bookmark persistence mechanism in light of the new design, ensuring that existing data is not lost.
 
 Add appropriate regression tests and update the documentation.
+
+---
+
+I particularly like the fourway galactic leaves preset. I noticed a few things about the function family.
+
+- It starts to look like 4 separate leaves rotating in a fractal like way outside of the circle of radius 2 centered at the origin. Not super interesting, but worth seeing in an animation.
+- It looks interesting in a somewhat fat area around the lines -2 to -1 and 1 to 2.
+- It looks interesting in a small radius (within 0.1) around the origin.
+- It looks interesting in an even smaller radius (within 0.02) around the points -i and i.
+
+My question is, how can we support creating animation paths that visit just these interesting areas in different ways? Brainstorm ideas.
